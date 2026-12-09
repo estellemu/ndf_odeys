@@ -326,7 +326,7 @@ function renderTrips(){
             <label class="pick cam"><input type="file" data-p="files" accept="image/*" capture="environment" hidden>Prendre en photo</label>
             <label class="pick"><input type="file" data-p="files" accept="image/*,application/pdf" multiple hidden>Choisir photo / fichier</label></span></div>
         <button class="link" data-rmpiece>×</button>
-        ${p.cat==="tel"?`<div class="msg warn lost">Téléphonie : vérifiez que ce bloc porte bien le code analytique CR1.</div>`:""}${p.cat==="resto"?`<label class="lost meal">Repas : <select data-p="meal" class="${p.autoMeal?"auto":""}${p.meal?"":" missing"}"><option value="">Déjeuner ou dîner ?</option><option value="dej"${p.meal==="dej"?" selected":""}>Déjeuner</option><option value="din"${p.meal==="din"?" selected":""}>Dîner</option></select>${p.meal?"":`<span class="reqmsg err on">Obligatoire : déjeuner ou dîner</span>`}</label>`:""}
+        ${p.cat==="tel"?`<div class="msg warn lost">Téléphonie : vérifiez que ce bloc porte bien le code analytique CR1. Pas de justificatif à joindre, la facture est fournie en interne.</div>`:""}${p.cat==="resto"?`<label class="lost meal">Repas : <select data-p="meal" class="${p.autoMeal?"auto":""}${p.meal?"":" missing"}"><option value="">Déjeuner ou dîner ?</option><option value="dej"${p.meal==="dej"?" selected":""}>Déjeuner</option><option value="din"${p.meal==="din"?" selected":""}>Dîner</option></select>${p.meal?"":`<span class="reqmsg err on">Obligatoire : déjeuner ou dîner</span>`}</label>`:""}
         <label class="lost"><input type="checkbox" data-p="lost" ${p.lost?"checked":""}> Ticket perdu : je joins une capture du relevé bancaire${c&&c.tva?" (TVA non récupérable, montant compté en HT)":""}</label>
         ${p.ocrMsg?`<div class="ocr ${p.ocrState||""}">${esc(p.ocrMsg)}</div>`:""}`;
       fillSelect(pe.querySelector('[data-p="cat"]'), Object.entries(CATS).map(([k,v])=>[k,v.label]), p.cat, "Choisir…");
@@ -376,7 +376,8 @@ function problems(){
     if(!t.dates) out.push(["warn",`${n} : date non renseignée.`]);
     if(t.d1&&t.d2&&t.d2<t.d1) out.push(["err",`${n} : la date de fin est avant la date de début.`]);
     if(!t.motif) out.push(["warn",`${n} : motif non renseigné.`]);
-    if(!t.transport) out.push(["warn",`${n} : type de transport non renseigné.`]);
+    const telOnly=t.pieces.length&&t.pieces.every(p=>p.cat==="tel");
+    if(!t.transport&&!telOnly) out.push(["warn",`${n} : type de transport non renseigné.`]);
     if(num(t.km)>80) out.push(["warn",`${n} : ${t.km} km saisis, au-delà du maximum de 80 km indiqué sur la NDF.`]);
     if(num(t.km)&&t.transport!=="véhicule personnel") out.push(["warn",`${n} : des km sont saisis mais le transport n'est pas « véhicule personnel ».`]);
     if(!t.pieces.length && !num(t.km)) out.push(["warn",`${n} : aucun justificatif.`]);
@@ -387,7 +388,7 @@ function problems(){
       if(!num(p.ttc)) out.push(["err",`${m} : montant manquant.`]);
       if(CATS[p.cat]?.tva && !p.lost && p.tva==="") out.push(["warn",`${m} : TVA non renseignée (comptée à 0). Recopiez-la depuis le ticket si elle y figure.`]);
       if(CATS[p.cat]?.tva && num(p.tva)>num(p.ttc)) out.push(["err",`${m} : la TVA dépasse le montant TTC.`]);
-      if(!p.files.length) out.push(["warn",`${m} : aucun justificatif joint${p.lost?" (capture du relevé bancaire attendue)":""}.`]);
+      if(!p.files.length && p.cat!=="tel") out.push(["warn",`${m} : aucun justificatif joint${p.lost?" (capture du relevé bancaire attendue)":""}.`]);
       if(p.autoTtc||p.autoTva) out.push(["warn",`${m} : montant lu automatiquement (${p.ttc} €${p.autoTva?`, TVA ${p.tva} €`:""}), à vérifier avec le ticket.`]);
     });
   });
@@ -761,6 +762,7 @@ async function buildJustifPdf(){
     for(let i=0;i<n;i++){
       const p=t.pieces[i]; const imgs=p.files.filter(x=>!((x.type||"").includes("pdf")||/\.pdf$/i.test(x.name||""))); const pdfs=p.files.filter(x=>!imgs.includes(x));
       const head={code:g.code,title:`${t.motif}${t.dates?" · "+t.dates:""}`,sub:`Justificatif ${i+1}/${n} · ${CATS[p.cat]?.label||"Justificatif"}${p.cat==="resto"&&p.meal?(p.meal==="dej"?" (déjeuner)":" (dîner)"):""}${p.date?" du "+p.date:""}${p.desc?" · "+p.desc:""} · ${eur(num(p.ttc))} €${p.lost?" · ticket perdu, relevé bancaire (sans TVA)":(CATS[p.cat]?.tva?" TTC":"")}`,line:sum};
+      if(p.cat==="tel" && !p.files.length) continue;
       if(imgs.length||!pdfs.length) jobs.push({head,imgs});
       for(const pf of pdfs){ const src=await PDFDocument.load(await pf.arrayBuffer(),{ignoreEncryption:true}); const emb=await doc.embedPdf(src, src.getPageIndices()); emb.forEach((e,pi)=>jobs.push({head:{...head,sub:head.sub+(emb.length>1?` (page ${pi+1}/${emb.length})`:"")},pdfPage:e})); }
     }
