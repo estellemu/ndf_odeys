@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Note de frais Odéys</title>
+<style>
+:root{--ink:#1b1d3a;--muted:#6e6259;--line:#dcd8d4;--bg:#e2e0de;--card:#fff;--accent:#171C8F;--accent2:#ef6079;--warn:#a15c00;--warnbg:#fff4e0;--err:#a12020;--errbg:#fdeaea}
+*{box-sizing:border-box}
+body{margin:0;font:14.5px/1.5 Montserrat,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:#fff;color:var(--ink);padding:16px 24px;border-bottom:4px solid var(--accent2);display:flex;align-items:center;gap:22px}
+header img{height:44px;width:auto}
+header h1{margin:0;font-size:20px;font-weight:700;color:var(--accent)}
+header p{margin:4px 0 0;color:var(--muted);font-size:13.5px}
+main{max-width:1100px;margin:0 auto;padding:20px 16px 80px}
+section.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-bottom:16px}
+h2{font-size:16px;font-weight:700;color:var(--accent);margin:0 0 12px;display:flex;align-items:center;gap:8px}
+h2 .num{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--accent2);color:#fff;font-size:13px}
+.grid{display:grid;gap:10px 14px;grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
+label{display:flex;flex-direction:column;font-size:12.5px;color:var(--muted);gap:3px}
+input,select,textarea{font:inherit;color:var(--ink);padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:#fff;min-width:0}
+input:focus,select:focus,textarea:focus{outline:2px solid #9a9df0;border-color:#9a9df0}
+input.num{text-align:right}
+button{font:inherit;cursor:pointer;border-radius:6px;border:1px solid var(--line);background:#fff;padding:6px 12px;color:var(--ink)}
+button:hover{background:#f0efee}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button.primary:hover{background:#0f136b}
+button.green{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+button.green:hover{background:#0f136b}
+button.grey{background:var(--muted);border-color:var(--muted);color:#fff;font-weight:600}
+button.grey:hover{background:#5a5048;border-color:#5a5048}
+button.pink{background:var(--accent2);border-color:var(--accent2);color:#fff;font-weight:700}
+button.pink:hover{background:#e04d68;border-color:#e04d68}
+button.link{border:none;background:none;color:var(--err);padding:4px 6px}
+.trip{border:1px solid var(--line);border-radius:8px;margin-bottom:14px;overflow:hidden}
+.trip-head{border-left:4px solid var(--accent2);display:grid;gap:8px 12px;grid-template-columns:140px 280px minmax(160px,1fr) 150px 70px 30px;align-items:end;padding:12px;background:#f9fafb;border-bottom:1px solid var(--line)}
+.pieces{padding:10px 12px}
+.piece{display:grid;grid-template-columns:150px 1fr 100px 120px 1.1fr 30px;gap:8px;align-items:end;padding:8px 0;border-bottom:1px dashed var(--line)}
+.piece:last-of-type{border-bottom:none}
+.files{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--muted)}
+.thumb{width:44px;height:44px;object-fit:cover;border-radius:4px;border:1px solid var(--line)}
+.pdfchip{padding:3px 6px;border:1px solid var(--line);border-radius:4px;background:#f3f4f7}
+.trip-foot{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:#fafbfc;border-top:1px solid var(--line);font-size:14px}
+.total{font-weight:700;color:var(--accent)}
+.msg{padding:8px 10px;border-radius:6px;font-size:13px;margin:6px 0}
+.msg.warn{background:var(--warnbg);color:var(--warn)}
+.msg.err{background:var(--errbg);color:var(--err)}
+.req{color:var(--err);font-weight:700}
+.missing{border-color:var(--err)!important;box-shadow:0 0 0 2px var(--errbg)}
+.reqmsg{display:none;padding:5px 8px;border-radius:6px;font-size:12px;font-weight:600;margin-top:3px}
+.reqmsg.on{display:block}
+.reqmsg.err{background:var(--errbg);color:var(--err)}
+.reqmsg.warn{background:var(--warnbg);color:var(--warn)}
+#initiales{background:#efeeec;color:#6e6259;cursor:default}
+#bareme input:disabled{background:#efeeec;color:#6e6259;cursor:not-allowed;border-style:dashed}
+.reqnote{font-size:12px;color:var(--muted);margin-top:6px}
+.lost{grid-column:1/-1;flex-direction:row;align-items:center;gap:8px;font-size:12.5px;color:var(--muted)}
+.lost input{width:auto}
+.meal{color:var(--ink);font-weight:600}.meal select{width:auto;font-weight:500}
+select.auto{background:#fdecef}
+.ocr{grid-column:1/-1;font-size:12.5px;color:var(--muted);padding:2px 0 0}
+.ocr.busy::before{content:"";display:inline-block;width:10px;height:10px;margin-right:6px;border:2px solid var(--accent2);border-right-color:transparent;border-radius:50%;animation:spin 1s linear infinite;vertical-align:-1px}
+.ocr.done{color:var(--accent)}
+@keyframes spin{to{transform:rotate(360deg)}}
+input.auto{background:#fdecef}
+.hint{font-size:12.5px;color:var(--muted);margin:4px 0 10px}
+table.recap{border-collapse:collapse;width:100%;font-size:13px}
+table.recap th,table.recap td{border:1px solid var(--line);padding:5px 7px;text-align:right}
+table.recap th:first-child,table.recap td:first-child{text-align:left}
+table.recap tr.sub td{background:#f0efee;font-weight:600}
+table.recap tr.tot td{background:var(--accent);color:#fff;font-weight:700}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+details summary{cursor:pointer;color:var(--muted);font-size:13px}
+.lbl{display:flex;flex-direction:column;font-size:12.5px;color:var(--muted);gap:3px}
+.dates{display:flex;align-items:center;gap:6px}.dates input{flex:1;min-width:0}.dates span{font-size:12.5px}
+.ht{font-size:11.5px;color:var(--muted);margin-top:2px}
+.pick{display:inline-flex;flex-direction:row;align-items:center;gap:6px;cursor:pointer;border:1px solid var(--accent);color:var(--accent);background:#fff;border-radius:6px;padding:6px 10px;font-size:13px;font-weight:600}
+.pick:hover{background:#f0efee}
+.pick.cam{background:var(--accent);color:#fff}
+@media (pointer:fine) and (min-width:821px){.pick.cam{display:none}}
+#mailHelp{display:none;margin-top:10px}
+.ask{margin-top:14px;padding:12px 14px;border-radius:8px;background:#fdecef;border-left:4px solid var(--accent2)}
+.ask-q{font-weight:700;color:var(--accent);margin-bottom:8px}
+.ask-opts{display:flex;gap:18px;flex-wrap:wrap}
+.opt{flex-direction:row;align-items:center;gap:8px;font-size:14px;color:var(--ink);cursor:pointer}
+.opt input{width:auto;accent-color:var(--accent)}
+.mailhead{font-size:13px;color:var(--muted);margin:10px 0 4px}
+.msgedit{margin-top:4px}
+.msgedit textarea{font:inherit;font-size:14px;line-height:1.5;padding:10px 12px;border:1px solid var(--line);border-radius:8px;resize:vertical;width:100%}
+.restore{display:inline-block;font-size:12.5px;color:var(--accent);margin-top:4px}
+#noneCard,#tripsCard,#checkCard{display:none}
+.sigbox{margin:14px 0 4px}
+#sigPad{display:block;width:100%;max-width:420px;height:150px;border:1.5px dashed var(--accent);border-radius:8px;background:#fff;touch-action:none;cursor:crosshair}
+.sigbar{display:flex;gap:14px;align-items:center;margin-top:6px;flex-wrap:wrap}
+.inl{flex-direction:row;align-items:center;gap:6px}
+.inl input{width:auto}
+@media (max-width:820px){.trip-head,.piece{grid-template-columns:1fr 1fr}}
+@media (max-width:600px){
+  body{font-size:15px}
+  header{padding:12px 14px;gap:12px} header img{height:32px} header h1{font-size:17px} header p{display:none}
+  main{padding:12px 8px 60px} section.card{padding:12px 12px;border-radius:8px}
+  .grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .trip-head,.piece{grid-template-columns:minmax(0,1fr)}
+  input,select{width:100%}
+  .piece .link[data-rmpiece]{justify-self:end}
+  input,select,button,.pick{font-size:16px;padding:10px 12px}
+  .pick{flex:1;justify-content:center}
+  .files{width:100%}
+  .actions button{flex:1 1 100%}
+  table.recap{font-size:12.5px}
+}
+</style>
+</head>
+<body>
+<header>
+  <img id="logo" alt="Odéys">
+  <div><h1>Note de frais</h1>
+  <p>Saisissez vos déplacements, joignez vos tickets, puis téléchargez la NDF (Excel et PDF) et le PDF des justificatifs. Tout reste sur votre ordinateur : rien n'est envoyé en ligne.</p></div>
+</header>
+<main>
+
+<section class="card">
+  <h2><span class="num">1</span>Vous et la période</h2>
+  <div class="grid">
+    <label><span>Nom <span class="req">*</span></span><input id="nom" required autocomplete="family-name"></label>
+    <label><span>Prénom <span class="req">*</span></span><input id="prenom" required autocomplete="given-name"></label>
+    <label><span>Initiales (automatiques)</span><input id="initiales" maxlength="5" readonly tabindex="-1" title="Calculées à partir du prénom et du nom"></label>
+    <label>Antenne / lieu de signature<select id="lieu"><option value="">Choisir…</option><option>Anglet</option><option>Bordeaux</option><option>La Rochelle</option><option>Limoges</option><option>Poitiers</option></select></label>
+    <label>Puissance fiscale (véhicule perso)<select id="cv"></select></label>
+    <label><span>Mois <span class="req">*</span></span><select id="mois" required></select></label>
+    <label><span>Année <span class="req">*</span></span><input id="annee" required type="number" min="2020" max="2100"></label>
+    <label><span>Date de signature <span class="req">*</span></span><input id="dateSig" required type="date"></label>
+  </div>
+  <div class="reqnote"><span class="req">*</span> Champs obligatoires</div>
+  <details hidden style="display:none;margin-top:10px"><summary>Barème kilométrique et listes (repris du fichier Excel de base Odéys)</summary>
+    <div class="hint">Ces valeurs viennent du fichier « NDF_XXXXX_2027_HT.TYPE.xlsx ». Valeurs fixées par Odéys, non modifiables. En cas de changement de barème, une nouvelle version de la page sera diffusée.</div>
+    <div class="grid" id="bareme"></div>
+  </details>
+  <div class="ask">
+    <div class="ask-q">Avez-vous des notes de frais à déclarer pour ce mois-ci ?</div>
+    <div class="ask-opts">
+      <label class="opt"><input type="radio" name="hasNdf" value="oui"> Oui, j'ai des frais à déclarer</label>
+      <label class="opt"><input type="radio" name="hasNdf" value="non"> Non, aucun frais ce mois-ci</label>
+    </div>
+  </div>
+</section>
+
+<section class="card" id="noneCard">
+  <h2><span class="num">2</span>Aucune note de frais ce mois-ci</h2>
+  <div class="hint" style="color:var(--ink)">Prévenez Aurore en un clic : un message s'ouvre, déjà rempli, avec le destinataire, l'objet et le texte ci-dessous. Il ne reste qu'à l'envoyer.</div>
+  <div class="mailhead" id="noneHead"></div>
+  <label class="msgedit">Message (modifiable)<textarea id="noneMsg" rows="6"></textarea></label>
+  <a href="#" class="restore" id="noneRestore">Rétablir le texte proposé</a>
+  <div class="actions"><button class="green" id="sendNone">Envoyer le mail à Aurore</button>
+    <button class="grey" id="resetNone" style="margin-left:auto">Nouvelle NDF (vider)</button></div>
+  <div class="msg warn" id="noneHelp" style="display:none;margin-top:10px"></div>
+</section>
+
+<section class="card" id="tripsCard">
+  <h2><span class="num">2</span>Vos déplacements et justificatifs</h2>
+  <div class="hint">Un bloc par déplacement (ou par frais fixe, ex. téléphone). Dans chaque bloc, ajoutez une ligne par ticket ou facture : les colonnes de la NDF se remplissent toutes seules. Quand vous joignez la photo d'un ticket ou un PDF (e-billet, justificatif de voyage SNCF, facture), la page essaie de lire le montant TTC et la TVA (sur votre ordinateur, sans envoi). Prenez une photo par ticket, bien à plat et nette : plusieurs photos sur une même ligne sont additionnées. Les valeurs lues apparaissent en rose : vérifiez-les avec le ticket. La TVA n'est demandée que pour le carburant, les péages, parkings, taxis et restaurants.</div>
+  <div class="msg warn pensebete"><b>Pense-bête téléphonie :</b> si 50 % de votre forfait téléphonique est pris en charge, pensez à l'ajouter chaque mois dans un bloc avec le <b>code analytique CR1</b>, type de dépense « Téléphonie ».</div>
+  <div id="trips"></div>
+  <button class="primary" id="addTrip">+ Ajouter un déplacement</button>
+</section>
+
+<section class="card" id="checkCard">
+  <h2><span class="num">3</span>Vérifier et télécharger</h2>
+  <div id="checks"></div>
+  <div id="recap"></div>
+  <div class="sigbox">
+    <div class="lbl">Signature du salarié : signez dans le cadre (doigt, stylet ou souris) ou utilisez une photo de votre signature sur papier blanc</div>
+    <canvas id="sigPad"></canvas>
+    <div class="sigbar"><button id="sigClear" type="button">Effacer</button>
+      <label class="pick"><input type="file" id="sigPhoto" accept="image/*" hidden>Utiliser une photo de ma signature</label>
+      <label class="inl"><input type="checkbox" id="sigKeep"> Mémoriser ma signature sur cet appareil</label></div>
+    <div class="hint"><b>En signant, j'atteste être détenteur d'un permis de conduire en cours de validité. La signature est ajoutée au tableau de la NDF (PDF et Excel).</b></div>
+  </div>
+  <div class="mailhead" id="ndfHead" style="margin-top:14px"></div>
+  <label class="msgedit">Message envoyé avec la NDF (modifiable)<textarea id="ndfMsg" rows="9"></textarea></label>
+  <a href="#" class="restore" id="ndfRestore">Rétablir le texte proposé (met à jour le total et les noms de fichiers)</a>
+  <div class="hint" style="margin:12px 0 0;color:var(--ink)">Ensuite : envoyez votre note de frais et vos justificatifs par mail en cliquant sur le bouton ci-dessous. Si vous souhaitez uniquement télécharger les 3 fichiers, cliquez sur le bouton « Télécharger les 3 fichiers ».</div>
+  <div class="actions">
+    <button class="green" id="share">Envoyer par mail</button>
+    <button class="pink" id="dlAll">Télécharger les 3 fichiers</button>
+    <button id="dlXlsx">NDF Excel</button>
+    <button id="dlNdfPdf">NDF PDF</button>
+    <button id="dlJustif">PDF des justificatifs</button>
+    <button class="grey" id="reset" style="margin-left:auto">Nouvelle NDF (vider)</button>
+  </div>
+  <div class="msg warn" id="mailHelp"></div>
+</section>
+</main>
+
+<script src="pdf-lib.js"></script>
+<script src="exceljs.js"></script>
+<script src="fontkit.js"></script>
+
+
+<script src="assets.js"></script>
+<script>
+"use strict";
+// ---------- Référentiels (fichier Excel de base Odéys) ----------
+const DEFAULT_CODES = ["CR1","BDNA COMM","BDNA PROJ","BDNA PROSP","BDNA VIE","QDNA","CR 40-64","CR 33-47","CR 17-79","CR 86-16","CR 87-19-23-24","CR COMM","F0 Inter","F0 Intra","ABC","FAC","F0E","ECRAINS","VEILLE","COQ","STA"];
+const TRANSPORTS = ["train","véhicule de location","véhicule de service","véhicule personnel","avion","autres"];
+const DEFAULT_BAREME = [["3CV et moins",0.529],["4CV",0.606],["5CV",0.636],["6CV",0.665],["7CV et plus",0.697]];
+const INTERREG = 0.31;
+const MOIS = ["JANVIER","FÉVRIER","MARS","AVRIL","MAI","JUIN","JUILLET","AOÛT","SEPTEMBRE","OCTOBRE","NOVEMBRE","DÉCEMBRE"];
+const MOIS_ABR = ["JAN","FEV","MAR","AVR","MAI","JUIN","JUIL","AOU","SEP","OCT","NOV","DEC"];
+// Catégories de pièces -> colonnes NDF
+const CATS = {
+  train:{label:"Train / avion",col:"G",tva:false},
+  carbu:{label:"Carburant (vhl service/loc)",col:"H",tva:true},
+  peage:{label:"Péage / parking / taxi / métro",col:"J",tva:true},
+  resto:{label:"Restaurant",col:"L",tva:true},
+  hotel:{label:"Hôtel / hébergement",col:"N",tva:false},
+  tel:{label:"Téléphonie",col:"O",tva:false},
+};
+const COLS = ["G","H","I","J","K","L","M","N","O"]; // colonnes montants
+
+// ---------- État ----------
+let state = null;
+const uid = () => Math.random().toString(36).slice(2,10);
+function blankState(){
+  const d = new Date(); const m = d.getMonth()===0?11:d.getMonth()-1; const y = d.getMonth()===0?d.getFullYear()-1:d.getFullYear();
+  return {profile:{nom:"",prenom:"",initiales:"",lieu:"",cv:"6CV",bareme:DEFAULT_BAREME.map(x=>x.slice())},
+          mois:m, annee:y, dateSig:d.toISOString().slice(0,10), trips:[]};
+}
+function newTrip(){return {id:uid(),code:"",dates:"",d1:"",d2:"",motif:"",transport:"",km:"",interreg:false,pieces:[]}}
+function newPiece(){return {id:uid(),cat:"",desc:"",ttc:"",tva:"",files:[]}}
+
+// ---------- Persistance (IndexedDB, fichiers compris) ----------
+const DB="ndf-odeys", STORE="s";
+function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DB,1);r.onupgradeneeded=()=>r.result.createObjectStore(STORE);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+async function save(){try{const db=await idb();const tx=db.transaction(STORE,"readwrite");tx.objectStore(STORE).put(state,"state");}catch(e){console.warn(e)}}
+async function load(){try{const db=await idb();return await new Promise(res=>{const r=db.transaction(STORE).objectStore(STORE).get("state");r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)})}catch(e){return null}}
+let saveT=null, stateVer=0, sharePack=null;
+function saveSoon(){ clearTimeout(saveT); saveT=setTimeout(save,400); stateVer++; if(sharePack){ sharePack=null; const b=document.getElementById("share"); if(b) b.textContent="Envoyer par mail"; const h=document.getElementById("mailHelp"); if(h) h.style.display="none"; } }
+
+// ---------- Utilitaires ----------
+const $ = s => document.querySelector(s);
+const num = v => { if(v===""||v==null) return 0; const n=parseFloat(String(v).replace(/\s/g,"").replace(",",".")); return isFinite(n)?n:0; };
+const r2 = n => Math.round(n*100)/100;
+const eur = n => r2(n).toLocaleString("fr-FR",{minimumFractionDigits:2,maximumFractionDigits:2});
+const esc = s => String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function kmRate(trip){ if(trip.interreg) return INTERREG; const b=state.profile.bareme.find(x=>x[0]===state.profile.cv); return b?num(b[1]):0; }
+function fmtDates(d1,d2){
+  if(!d1&&!d2) return ""; if(!d1) d1=d2; const f=d=>{const [y,m,j]=d.split("-");return {y,m,j};};
+  const a=f(d1); if(!d2||d2===d1) return `${a.j}/${a.m}/${a.y}`;
+  const b=f(d2); if(a.y===b.y&&a.m===b.m) return `${a.j} au ${b.j}/${b.m}/${b.y}`;
+  if(a.y===b.y) return `${a.j}/${a.m} au ${b.j}/${b.m}/${b.y}`; return `${a.j}/${a.m}/${a.y} au ${b.j}/${b.m}/${b.y}`;
+}
+function htLabel(p){ const ht=num(p.ttc)-num(p.tva); return num(p.ttc)?`soit HT : ${eur(ht)} €`:"HT = TTC − TVA"; }
+function autoInitials(p,n){ const strip=s=>s.normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^A-Za-z]/g,"").toUpperCase(); return (strip(p).slice(0,2)+strip(n).slice(0,1)); }
+
+// Calcul des montants d'un déplacement
+function tripAmounts(t){
+  const a = {G:0,H:0,I:0,J:0,K:0,L:0,M:0,N:0,O:0};
+  for(const p of t.pieces){
+    const c = CATS[p.cat]; if(!c) continue;
+    const vat=c.tva&&!p.lost; const ttc=num(p.ttc), tva=vat?num(p.tva):0;
+    if(vat){ a[c.col]+=ttc-tva; a[String.fromCharCode(c.col.charCodeAt(0)+1)]+=tva; } else a[c.col]+=ttc;
+  }
+  for(const k in a) a[k]=r2(a[k]);
+  const km=num(t.km), rate=kmRate(t);
+  const sum = r2(COLS.reduce((s,k)=>s+a[k],0) + km*rate);
+  const dej = t.pieces.filter(p=>p.cat==="resto"&&p.meal==="dej").length;
+  return {a,km,rate,sum,dej};
+}
+// Groupes par code analytique, dans l'ordre de première apparition
+function groups(){
+  const order=[], map={};
+  for(const t of state.trips){ const k=t.code||"(sans code)"; if(!map[k]){map[k]=[];order.push(k)} map[k].push(t); }
+  return order.map(k=>({code:k,trips:map[k]}));
+}
+
+// ---------- Rendu ----------
+function fillSelect(sel, opts, value, placeholder){
+  sel.innerHTML = (placeholder?`<option value="">${esc(placeholder)}</option>`:"") + opts.map(o=>{const [v,l]=Array.isArray(o)?o:[o,o];return `<option value="${esc(v)}"${v===value?" selected":""}>${esc(l)}</option>`}).join("");
+}
+function renderProfile(){
+  const p=state.profile;
+  $("#nom").value=p.nom; $("#prenom").value=p.prenom; $("#initiales").value=p.initiales; $("#lieu").value=p.lieu;
+  fillSelect($("#cv"), p.bareme.map(b=>[b[0],`${b[0]} (${String(b[1]).replace(".",",")} €/km)`]), p.cv);
+  fillSelect($("#mois"), MOIS.map((m,i)=>[String(i),m.charAt(0)+m.slice(1).toLowerCase()]), String(state.mois));
+  $("#annee").value=state.annee; $("#dateSig").value=state.dateSig;
+  $("#bareme").innerHTML = p.bareme.map((b,i)=>`<label>${esc(b[0])} (€/km)<input class="num" value="${String(b[1]).replace(".",",")}" disabled></label>`).join("") + `<label>Interreg (€/km)<input class="num" value="0,31" disabled></label>`;
+}
+function fileThumbs(p){
+  return p.files.map((f,i)=>{
+    const isPdf = (f.type||"").includes("pdf") || /\.pdf$/i.test(f.name||"");
+    if(isPdf) return `<span class="pdfchip" title="${esc(f.name)}">PDF ${esc((f.name||"").slice(0,14))} <button class="link" data-rmfile="${i}" title="Retirer">×</button></span>`;
+    return `<span><img class="thumb" data-thumb="${i}" title="${esc(f.name)}"><button class="link" data-rmfile="${i}" title="Retirer">×</button></span>`;
+  }).join("");
+}
+function renderTrips(){
+  const host=$("#trips"); host.innerHTML="";
+  state.trips.forEach((t,ti)=>{
+    const el=document.createElement("div"); el.className="trip"; el.dataset.trip=t.id;
+    const isPerso = t.transport==="véhicule personnel";
+    el.innerHTML=`
+    <div class="trip-head">
+      <label>Code analytique<select data-f="code"></select></label>
+      <div class="lbl">Date (ou du … au …)<span class="dates"><input type="date" data-f="d1" value="${esc(t.d1||"")}" title="Date ou premier jour"><span>au</span><input type="date" data-f="d2" value="${esc(t.d2||"")}" title="Dernier jour (facultatif)"></span></div>
+      <label>Nature de la dépense / motif, ville<input data-f="motif" placeholder="ex. Formation QDNA #01 à Bordeaux (3 repas, train, 2 nuits)" value="${esc(t.motif)}"></label>
+      <label>Type de transport<select data-f="transport"></select></label>
+      <label title="Véhicule personnel, max 80 km par ligne">Km vhl perso<input class="num" data-f="km" value="${esc(t.km)}" ${isPerso?"":"placeholder='—'"}></label>
+      <button class="link" data-rmtrip title="Supprimer ce déplacement">✕</button>
+    </div>
+    <div class="pieces"></div>
+    <div class="trip-foot"><span><button data-addpiece>+ Ajouter un ticket / une facture</button>
+      ${isPerso||num(t.km)?`<label style="display:inline-flex;flex-direction:row;gap:6px;align-items:center;margin-left:12px"><input type="checkbox" data-f="interreg" ${t.interreg?"checked":""}> Base Interreg (0,31 €/km)</label>`:""}</span>
+      <span class="total" data-tt></span></div>`;
+    fillSelect(el.querySelector('[data-f="code"]'), DEFAULT_CODES, t.code, "Choisir…");
+    fillSelect(el.querySelector('[data-f="transport"]'), TRANSPORTS, t.transport, "Choisir…");
+    const ph=el.querySelector(".pieces");
+    t.pieces.forEach((p,pi)=>{
+      const c=CATS[p.cat]; const pe=document.createElement("div"); pe.className="piece"; pe.dataset.piece=p.id;
+      pe.innerHTML=`
+        <label>Type<select data-p="cat"></select></label>
+        <label>Commentaire (facultatif)<input data-p="desc" placeholder="ex. repas avec un partenaire, ticket abîmé…" value="${esc(p.desc)}"></label>
+        <label>Montant TTC €<input class="num${p.autoTtc?" auto":""}" data-p="ttc" inputmode="decimal" value="${esc(p.ttc)}"></label>
+        ${c&&c.tva&&!p.lost?`<label>dont TVA €<input class="num${p.autoTva?" auto":""}" data-p="tva" inputmode="decimal" value="${esc(p.tva)}"><span class="ht">${htLabel(p)}</span></label>`:`<span class="ht" style="align-self:center">${c?(p.lost&&c.tva?"Sans TVA":"Montant TTC, sans TVA"):""}</span>`}
+        <div class="lbl">Justificatif (photo ou PDF)
+          <span class="files">${fileThumbs(p)}
+            <label class="pick cam"><input type="file" data-p="files" accept="image/*" capture="environment" hidden>Prendre en photo</label>
+            <label class="pick"><input type="file" data-p="files" accept="image/*,application/pdf" multiple hidden>Choisir photo / fichier</label></span></div>
+        <button class="link" data-rmpiece>×</button>
+        ${p.cat==="tel"?`<div class="msg warn lost">Téléphonie : vérifiez que ce bloc porte bien le code analytique CR1.</div>`:""}${p.cat==="resto"?`<label class="lost meal">Repas : <select data-p="meal" class="${p.autoMeal?"auto":""}${p.meal?"":" missing"}"><option value="">Déjeuner ou dîner ?</option><option value="dej"${p.meal==="dej"?" selected":""}>Déjeuner</option><option value="din"${p.meal==="din"?" selected":""}>Dîner</option></select>${p.meal?"":`<span class="reqmsg err on">Obligatoire : déjeuner ou dîner</span>`}</label>`:""}
+        <label class="lost"><input type="checkbox" data-p="lost" ${p.lost?"checked":""}> Ticket perdu : je joins une capture du relevé bancaire${c&&c.tva?" (TVA non récupérable, montant compté en HT)":""}</label>
+        ${p.ocrMsg?`<div class="ocr ${p.ocrState||""}">${esc(p.ocrMsg)}</div>`:""}`;
+      fillSelect(pe.querySelector('[data-p="cat"]'), Object.entries(CATS).map(([k,v])=>[k,v.label]), p.cat, "Choisir…");
+      pe.querySelectorAll("img[data-thumb]").forEach(img=>{const f=p.files[+img.dataset.thumb]; img.src=URL.createObjectURL(f);});
+      ph.appendChild(pe);
+    });
+    host.appendChild(el);
+  });
+  updateTotals();
+}
+function updateTotals(){
+  document.querySelectorAll(".trip").forEach(el=>{
+    const t=state.trips.find(x=>x.id===el.dataset.trip); if(!t) return;
+    const {sum,km,rate}=tripAmounts(t);
+    el.querySelector("[data-tt]").textContent = `Sous-total ligne : ${eur(sum)} €` + (km?` (dont ${km} km × ${String(rate).replace(".",",")} €)`:"");
+  });
+  renderChecks(); renderRecap();
+}
+const REQ=[["nom","Nom"],["prenom","Prénom"],["mois","Mois"],["annee","Année"],["dateSig","Date de signature"]];
+function reqValue(id){ const P=state.profile; switch(id){
+  case "nom": return (P.nom||"").trim(); case "prenom": return (P.prenom||"").trim(); case "initiales": return (P.initiales||"").trim();
+  case "mois": return (state.mois>=0&&state.mois<=11&&state.mois!==""&&state.mois!=null)?"ok":"";
+  case "annee": return (state.annee>=2020&&state.annee<=2100)?"ok":""; case "dateSig": return state.dateSig||""; } return ""; }
+function missingReq(ids){ return REQ.filter(([id])=>(!ids||ids.includes(id)) && !reqValue(id)); }
+let reqTouched={}, reqAll=false;
+function markReq(){ REQ.forEach(([id,lab])=>{ const el=$("#"+id); if(!el) return; const miss=!reqValue(id);
+  el.classList.toggle("missing", miss);
+  let m=el.parentNode.querySelector(".reqmsg"); if(!m){ m=document.createElement("span"); m.className="reqmsg"; el.parentNode.appendChild(m); }
+  m.textContent = id==="annee"&&$("#annee").value ? "Année invalide" : lab+" obligatoire";
+  m.classList.add("err"); m.classList.toggle("on", miss); });
+  const L=$("#lieu"); if(L){ let w=L.parentNode.querySelector(".reqmsg"); if(!w){ w=document.createElement("span"); w.className="reqmsg warn"; w.textContent="Antenne non choisie"; L.parentNode.appendChild(w); }
+    w.classList.toggle("on", !state.profile.lieu); } }
+function missingMeals(){ const out=[]; state.trips.forEach((t,i)=>t.pieces.forEach((p,j)=>{ if(p.cat==="resto"&&!p.meal) out.push([t,p,i,j]); })); return out; }
+function requireMeals(){ const mm=missingMeals(); if(!mm.length) return true;
+  alert("Précisez déjeuner ou dîner pour chaque ticket de restaurant ("+mm.map(([t,p,i,j])=>`déplacement ${i+1}, ticket ${j+1}`).join(" ; ")+").");
+  const el=document.querySelector('.piece[data-piece="'+mm[0][1].id+'"] select[data-p="meal"]'); if(el){ el.scrollIntoView({behavior:"smooth",block:"center"}); setTimeout(()=>el.focus(),300); } return false; }
+function requireFields(ids){ (ids||REQ.map(x=>x[0])).forEach(id=>reqTouched[id]=true); markReq(); const miss=missingReq(ids); if(!miss.length) return true;
+  alert("Champs obligatoires à renseigner (rubrique 1) : "+miss.map(x=>x[1]).join(", ")+".");
+  const el=$("#"+miss[0][0]); if(el){ el.scrollIntoView({behavior:"smooth",block:"center"}); setTimeout(()=>el.focus(),300); } return false; }
+function problems(){
+  const out=[]; const P=state.profile;
+  const miss=missingReq(); if(miss.length) out.push(["err","Champs obligatoires manquants : "+miss.map(x=>x[1].toLowerCase()).join(", ")+"."]); if(!P.lieu) out.push(["warn","Choisissez votre antenne (lieu de signature)."]); if(!P.signature) out.push(["warn","Signez la NDF dans la zone « Signature » ci-dessous."]);
+  if(!state.trips.length) out.push(["warn","Aucun déplacement saisi."]);
+  state.trips.forEach((t,i)=>{
+    const n=`Déplacement ${i+1}${t.motif?` (${t.motif.length>40?t.motif.slice(0,38)+"…":t.motif})`:""}`;
+    if(!t.code) out.push(["err",`${n} : choisissez un code analytique.`]);
+    if(!t.dates) out.push(["warn",`${n} : date non renseignée.`]);
+    if(t.d1&&t.d2&&t.d2<t.d1) out.push(["err",`${n} : la date de fin est avant la date de début.`]);
+    if(!t.motif) out.push(["warn",`${n} : motif non renseigné.`]);
+    if(!t.transport) out.push(["warn",`${n} : type de transport non renseigné.`]);
+    if(num(t.km)>80) out.push(["warn",`${n} : ${t.km} km saisis, au-delà du maximum de 80 km indiqué sur la NDF.`]);
+    if(num(t.km)&&t.transport!=="véhicule personnel") out.push(["warn",`${n} : des km sont saisis mais le transport n'est pas « véhicule personnel ».`]);
+    if(!t.pieces.length && !num(t.km)) out.push(["warn",`${n} : aucun justificatif.`]);
+    t.pieces.forEach((p,j)=>{
+      const m=`${n}, ticket ${j+1}`;
+      if(!p.cat) out.push(["err",`${m} : choisissez le type de dépense.`]);
+      if(p.cat==="resto" && !p.meal) out.push(["err",`${m} : précisez s'il s'agit d'un déjeuner ou d'un dîner.`]);
+      if(!num(p.ttc)) out.push(["err",`${m} : montant manquant.`]);
+      if(CATS[p.cat]?.tva && !p.lost && p.tva==="") out.push(["warn",`${m} : TVA non renseignée (comptée à 0). Recopiez-la depuis le ticket si elle y figure.`]);
+      if(CATS[p.cat]?.tva && num(p.tva)>num(p.ttc)) out.push(["err",`${m} : la TVA dépasse le montant TTC.`]);
+      if(!p.files.length) out.push(["warn",`${m} : aucun justificatif joint${p.lost?" (capture du relevé bancaire attendue)":""}.`]);
+      if(p.autoTtc||p.autoTva) out.push(["warn",`${m} : montant lu automatiquement (${p.ttc} €${p.autoTva?`, TVA ${p.tva} €`:""}), à vérifier avec le ticket.`]);
+    });
+  });
+  // doublons probables
+  const seen={}; state.trips.forEach(t=>t.pieces.forEach(p=>{ if(!num(p.ttc))return; const k=p.cat+"|"+r2(num(p.ttc))+"|"+(p.desc||"").toLowerCase().trim(); if(seen[k]) out.push(["warn",`Doublon possible : deux tickets « ${CATS[p.cat]?.label||""} » de ${eur(num(p.ttc))} € avec la même description.`]); seen[k]=1; }));
+  return out;
+}
+function syncMsg(sel,text){ const el=$(sel); if(el && document.activeElement!==el && el.value!==text) el.value=text; }
+function renderNdfMsg(){ const h=$("#ndfHead"); if(!h) return; h.innerHTML=`<b>À :</b> ${MAIL_TO} &nbsp;·&nbsp; <b>Objet :</b> ${esc(mailSubject())}`; syncMsg("#ndfMsg",mailBody()); }
+function renderChecks(){ renderNdfMsg(); markReq();
+  const pr=problems();
+  $("#checks").innerHTML = pr.length ? pr.map(([k,m])=>`<div class="msg ${k}">${esc(m)}</div>`).join("") : `<div class="hint">Aucun point à vérifier.</div>`;
+}
+function renderRecap(){
+  const gs=groups(); if(!gs.length){$("#recap").innerHTML="";return}
+  let total=0, rows="";
+  for(const g of gs){
+    let gsum=0;
+    for(const t of g.trips){ const {sum}=tripAmounts(t); gsum+=sum; rows+=`<tr><td>${esc(g.code)} · ${esc(t.dates)} · ${esc(t.motif)}</td><td>${t.pieces.length}</td><td>${eur(sum)} €</td></tr>`; }
+    total+=gsum; rows+=`<tr class="sub"><td>Sous-total ${esc(g.code)}</td><td></td><td>${eur(gsum)} €</td></tr>`;
+  }
+  rows+=`<tr class="tot"><td>Total des frais à payer</td><td></td><td>${eur(total)} €</td></tr>`;
+  $("#recap").innerHTML=`<table class="recap"><thead><tr><th>Ligne</th><th>Pièces</th><th>Montant</th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+
+// ---------- Événements ----------
+function bind(){
+  const P=()=>state.profile;
+  [["nom","nom"],["prenom","prenom"],["lieu","lieu"]].forEach(([id,k])=>$("#"+id).addEventListener("input",e=>{
+    P()[k]=e.target.value; if(k!=="lieu"){P().initiales=autoInitials(P().prenom,P().nom);$("#initiales").value=P().initiales}
+    saveSoon(); renderChecks();
+  }));
+  $("#cv").addEventListener("change",e=>{P().cv=e.target.value;saveSoon();updateTotals()});
+  $("#mois").addEventListener("change",e=>{state.mois=e.target.value===""?"":+e.target.value;saveSoon();renderChecks()});
+  $("#annee").addEventListener("input",e=>{state.annee=e.target.value===""?"":+e.target.value;saveSoon();renderChecks()});
+  $("#dateSig").addEventListener("input",e=>{state.dateSig=e.target.value;saveSoon();renderChecks()});
+  document.querySelectorAll('input[name="hasNdf"]').forEach(r=>r.addEventListener("change",e=>{ state.hasNdf=e.target.value; saveSoon(); renderMode(); if(state.hasNdf==="oui"&&!state.trips.length){ state.trips.push(newTrip()); renderTrips(); } }));
+  // aperçu à jour quand le nom ou la période changent
+  ["#nom","#prenom","#mois","#annee"].forEach(id=>{ $(id).addEventListener("input",renderMode); $(id).addEventListener("change",renderMode); });
+  $("#sendNone").addEventListener("click",()=>{
+    if(!requireFields(["nom","prenom","mois","annee"])) return;
+    const url=`mailto:${MAIL_TO}?subject=${encodeURIComponent(noneSubject())}&body=${encodeURIComponent(noneBody())}`;
+    const web=`https://outlook.office.com/mail/deeplink/compose?to=${encodeURIComponent(MAIL_TO)}&subject=${encodeURIComponent(noneSubject())}&body=${encodeURIComponent(noneBody())}`;
+    const h=$("#noneHelp"); h.style.display="block"; h.innerHTML=`Le message s'ouvre dans votre messagerie. Rien ne s'est ouvert ? <a href="${web}" target="_blank" rel="noopener">Ouvrir dans Outlook en ligne</a>.`;
+    location.href=url;
+  });
+  $("#resetNone").addEventListener("click",()=>$("#reset").click());
+  $("#noneMsg").addEventListener("input",e=>{ state.noneMsg=e.target.value; state.noneMsgEdited=true; saveSoon(); });
+  $("#ndfMsg").addEventListener("input",e=>{ state.ndfMsg=e.target.value; state.ndfMsgEdited=true; saveSoon(); });
+  $("#noneRestore").addEventListener("click",e=>{ e.preventDefault(); state.noneMsgEdited=false; state.noneMsg=""; $("#noneMsg").value=defaultNoneBody(); saveSoon(); });
+  $("#ndfRestore").addEventListener("click",e=>{ e.preventDefault(); state.ndfMsgEdited=false; state.ndfMsg=""; $("#ndfMsg").value=defaultNdfBody(); saveSoon(); });
+  REQ.forEach(([id])=>{ const el=$("#"+id); if(el) el.addEventListener("blur",()=>{ reqTouched[id]=true; markReq(); }); });
+  window.addEventListener("pagehide",()=>{ clearTimeout(saveT); save(); });
+  $("#addTrip").addEventListener("click",()=>{state.trips.push(newTrip());saveSoon();renderTrips();});
+  const host=$("#trips");
+  host.addEventListener("input",onTripEdit); host.addEventListener("change",onTripEdit);
+  host.addEventListener("click",e=>{
+    const tripEl=e.target.closest(".trip"); if(!tripEl)return; const t=state.trips.find(x=>x.id===tripEl.dataset.trip);
+    if(e.target.matches("[data-rmtrip]")){ if(confirmLite(t)) { state.trips=state.trips.filter(x=>x!==t); saveSoon(); renderTrips(); } return; }
+    if(e.target.matches("[data-addpiece]")){ t.pieces.push(newPiece()); saveSoon(); renderTrips(); return; }
+    const pe=e.target.closest(".piece"); if(!pe)return; const p=t.pieces.find(x=>x.id===pe.dataset.piece);
+    if(e.target.matches("[data-rmpiece]")){ t.pieces=t.pieces.filter(x=>x!==p); saveSoon(); renderTrips(); return; }
+    if(e.target.matches("[data-rmfile]")){ p.files.splice(+e.target.dataset.rmfile,1); saveSoon(); renderTrips(); return; }
+  });
+  $("#dlXlsx").addEventListener("click",()=>run(async()=>download(await buildXlsx(),names().xlsx)));
+  $("#dlNdfPdf").addEventListener("click",()=>run(async()=>download(await buildNdfPdf(),names().ndf)));
+  $("#dlJustif").addEventListener("click",()=>run(async()=>download(await buildJustifPdf(),names().justif)));
+  // Envoi : ouvre un nouveau message (destinataire + objet + texte pré-remplis).
+  // Une page web ne peut pas joindre de fichiers à un message Outlook :
+  // - sur ordinateur, les 3 fichiers sont téléchargés puis le message s'ouvre ; on les glisse dedans ;
+  // - sur téléphone, le menu de partage joint les fichiers (en 2 appuis, exigence du téléphone).
+  $("#share").addEventListener("click",async()=>{
+    const btn=$("#share"), help=$("#mailHelp");
+    const mobile = !!(navigator.canShare && matchMedia("(pointer:coarse)").matches);
+    if(mobile && sharePack && sharePack.ver===stateVer){
+      const pack=sharePack; let files=pack.files;
+      try{ await navigator.share({files, title:mailSubject(), text:mailBody()}); }
+      catch(e){ if(e.name!=="AbortError") alert("Le partage n'a pas pu s'ouvrir ("+e.message+"). Utilisez « Télécharger les 3 fichiers » puis joignez-les au message."); }
+      return;
+    }
+    if(!requireFields()||!requireMeals()) return;
+    if(!state.profile.signature){ alert("Signez d'abord la NDF (zone « Signature » juste au-dessus)."); document.getElementById("sigPad").scrollIntoView({behavior:"smooth",block:"center"}); return; }
+    btn.disabled=true; const label=btn.textContent; btn.textContent="Préparation des fichiers…";
+    try{
+      const n=names(); const nb=await buildNdfPdf(), jb=await buildJustifPdf();
+      if(mobile){
+        sharePack={ver:stateVer, files:[new File([nb],n.ndf,{type:"application/pdf"}), new File([jb],n.justif,{type:"application/pdf"})]};
+        try{ await navigator.clipboard.writeText(MAIL_TO); }catch(e){}
+        btn.textContent="Fichiers prêts : appuyez pour envoyer";
+        help.style.display="block";
+        help.innerHTML=`Appuyez à nouveau sur le bouton, puis choisissez <b>Outlook</b>. Si le destinataire n'est pas rempli, collez <b>${MAIL_TO}</b> (déjà copié) dans « À ». Objet : <b>${esc(mailSubject())}</b>.`;
+      } else {
+        // Message Outlook prêt à envoyer (.eml) : destinataire, objet, texte et 2 PDF joints
+        const emlName=`${n.ndf.replace(/\.pdf$/,"")}_message.eml`;
+        download(buildEml([{name:n.ndf,bytes:nb},{name:n.justif,bytes:jb}]), emlName);
+        lastPdfs={n,nb,jb};
+        help.style.display="block";
+        help.innerHTML=`<b>Ouvrez le fichier « ${esc(emlName)} »</b> qui vient d'être téléchargé (barre de téléchargement du navigateur ou dossier Téléchargements) : un nouveau message Outlook s'ouvre avec le destinataire, l'objet, le texte et les 2 PDF joints. Il ne reste qu'à cliquer sur Envoyer.<br>
+          Le message ne s'ouvre pas dans Outlook ? <a href="#" id="mailFallback">Télécharger les 2 PDF et ouvrir un message vide</a>.`;
+        $("#mailFallback").addEventListener("click",ev=>{ ev.preventDefault(); const L=lastPdfs; download(L.nb,L.n.ndf); download(L.jb,L.n.justif);
+          help.innerHTML=`Les 2 PDF sont dans vos <b>Téléchargements</b> : glissez-les dans le message qui vient de s'ouvrir. Le message ne s'est pas ouvert ? <a href="${outlookWebLink()}" target="_blank" rel="noopener">Ouvrir dans Outlook en ligne</a>.`;
+          setTimeout(()=>{ location.href=mailtoLink(); }, 600); });
+        btn.textContent=label;
+      }
+    }catch(err){ console.error(err); alert("Erreur pendant la génération : "+err.message); btn.textContent=label; }
+    finally{ btn.disabled=false; }
+  });
+  $("#dlAll").addEventListener("click",()=>run(async()=>{const n=names(); download(await buildXlsx(),n.xlsx); download(await buildNdfPdf(),n.ndf); download(await buildJustifPdf(),n.justif);}));
+  $("#reset").addEventListener("click",()=>{ const keep=state.profile; if(!keep.keepSig) keep.signature=""; const fresh=blankState(); fresh.profile=keep; state=fresh; save(); renderAll(); if(window.__sigRedraw) window.__sigRedraw(); });
+}
+// ---------- Signature ----------
+function initSig(){
+  const c=$("#sigPad"), ctx=c.getContext("2d"); let drawing=false, last=null, dirty=false;
+  const fit=()=>{ const r=c.getBoundingClientRect(); const k=window.devicePixelRatio||1; c.width=Math.max(1,r.width*k); c.height=Math.max(1,r.height*k); ctx.setTransform(k,0,0,k,0,0); ctx.lineWidth=2.2; ctx.lineCap="round"; ctx.lineJoin="round"; ctx.strokeStyle="#171C8F"; redraw(); };
+  const redraw=()=>{ ctx.clearRect(0,0,c.width,c.height); const src=state.profile.signature; if(!src) return; const im=new Image(); im.onload=()=>{ const r=c.getBoundingClientRect(); const k=Math.min(r.width/im.width, r.height/im.height); ctx.drawImage(im,(r.width-im.width*k)/2,(r.height-im.height*k)/2,im.width*k,im.height*k); }; im.src=src; };
+  const pos=e=>{ const r=c.getBoundingClientRect(); return [e.clientX-r.left,e.clientY-r.top]; };
+  c.addEventListener("pointerdown",e=>{ drawing=true; last=pos(e); c.setPointerCapture(e.pointerId); ctx.beginPath(); ctx.arc(last[0],last[1],1,0,7); ctx.fillStyle="#171C8F"; ctx.fill(); dirty=true; });
+  c.addEventListener("pointermove",e=>{ if(!drawing) return; const p=pos(e); ctx.beginPath(); ctx.moveTo(last[0],last[1]); ctx.lineTo(p[0],p[1]); ctx.stroke(); last=p; dirty=true; });
+  const end=()=>{ if(!drawing) return; drawing=false; if(dirty){ state.profile.signature=trimSig(c); saveSoon(); renderChecks(); } };
+  c.addEventListener("pointerup",end); c.addEventListener("pointercancel",end); c.addEventListener("pointerleave",end);
+  $("#sigClear").addEventListener("click",()=>{ state.profile.signature=""; ctx.clearRect(0,0,c.width,c.height); dirty=false; saveSoon(); renderChecks(); });
+  $("#sigPhoto").addEventListener("change",async e=>{ const f=e.target.files[0]; e.target.value=""; if(!f) return;
+    try{ const sig=await sigFromPhoto(f); if(!sig){ alert("Aucune signature détectée sur la photo. Photographiez-la sur une feuille blanche, bien éclairée."); return; }
+      state.profile.signature=sig; saveSoon(); redraw(); renderChecks(); }catch(err){ console.error(err); alert("Impossible de lire cette photo."); } });
+  $("#sigKeep").checked=!!state.profile.keepSig;
+  $("#sigKeep").addEventListener("change",e=>{ state.profile.keepSig=e.target.checked; saveSoon(); });
+  window.addEventListener("resize",fit); fit(); window.__sigRedraw=redraw;
+}
+// Photo d'une signature sur papier : fond rendu transparent, encre conservée, recadrage
+async function sigFromPhoto(file){
+  const bmp=await createImageBitmap(file); const k=Math.min(1,1400/Math.max(bmp.width,bmp.height));
+  const c=document.createElement("canvas"); c.width=Math.round(bmp.width*k); c.height=Math.round(bmp.height*k);
+  const ctx=c.getContext("2d"); ctx.drawImage(bmp,0,0,c.width,c.height);
+  const im=ctx.getImageData(0,0,c.width,c.height), d=im.data;
+  // seuil adaptatif : luminosité moyenne du papier
+  let sum=0,n=0; for(let i=0;i<d.length;i+=16){ sum+=0.299*d[i]+0.587*d[i+1]+0.114*d[i+2]; n++; } const paper=sum/n; const thr=paper*0.62;
+  for(let i=0;i<d.length;i+=4){ const g=0.299*d[i]+0.587*d[i+1]+0.114*d[i+2];
+    if(g>thr){ d[i+3]=0; } else { const a=Math.min(255,Math.round((thr-g)/thr*255*2.2)); d[i]=23; d[i+1]=28; d[i+2]=90; d[i+3]=Math.max(a,60); } }
+  ctx.putImageData(im,0,0); return trimSig(c);
+}
+// Recadre la signature sur le tracé (PNG transparent)
+function trimSig(c){
+  const ctx=c.getContext("2d"), d=ctx.getImageData(0,0,c.width,c.height).data; let x0=c.width,y0=c.height,x1=-1,y1=-1;
+  for(let y=0;y<c.height;y++) for(let x=0;x<c.width;x++){ if(d[(y*c.width+x)*4+3]>10){ if(x<x0)x0=x; if(x>x1)x1=x; if(y<y0)y0=y; if(y>y1)y1=y; } }
+  if(x1<0) return ""; const m=6; x0=Math.max(0,x0-m); y0=Math.max(0,y0-m); x1=Math.min(c.width-1,x1+m); y1=Math.min(c.height-1,y1+m);
+  const o=document.createElement("canvas"); o.width=x1-x0+1; o.height=y1-y0+1; o.getContext("2d").drawImage(c,x0,y0,o.width,o.height,0,0,o.width,o.height); return o.toDataURL("image/png");
+}
+function confirmLite(t){ return !t.pieces.length || window.confirm("Supprimer ce déplacement et ses justificatifs ?"); }
+function renderProfileSelectOnly(){ fillSelect($("#cv"), state.profile.bareme.map(b=>[b[0],`${b[0]} (${String(b[1]).replace(".",",")} €/km)`]), state.profile.cv); }
+function onTripEdit(e){
+  const tripEl=e.target.closest(".trip"); if(!tripEl)return; const t=state.trips.find(x=>x.id===tripEl.dataset.trip);
+  const pe=e.target.closest(".piece");
+  if(pe){
+    const p=t.pieces.find(x=>x.id===pe.dataset.piece); const k=e.target.dataset.p; if(!k)return;
+    if(k==="meal"){ p.meal=e.target.value; p.autoMeal=false; saveSoon(); renderTrips(); return; }
+    if(k==="lost"){ p.lost=e.target.checked; if(p.lost){p.tva="";p.autoTva=false;} saveSoon(); renderTrips(); return; }
+    if(k==="files"){ if(e.type!=="change")return; p.files.push(...Array.from(e.target.files)); saveSoon(); renderTrips(); readPiece(p); return; }
+    p[k]=e.target.value; { const h=pe.querySelector("label .ht"); if(h&&(k==="ttc"||k==="tva")) h.textContent=htLabel(p); } if(k==="ttc"){p.autoTtc=false;e.target.classList.remove("auto")} if(k==="tva"){p.autoTva=false;e.target.classList.remove("auto")} saveSoon();
+    if(k==="cat"&&e.type==="change"){ renderTrips(); return; }
+    updateTotals(); return;
+  }
+  const k=e.target.dataset.f; if(!k)return;
+  t[k]= e.target.type==="checkbox" ? e.target.checked : e.target.value;
+  if(k==="d1"||k==="d2"){ t.dates=fmtDates(t.d1,t.d2); }
+  saveSoon();
+  if((k==="transport"||k==="code")&&e.type==="change"){ renderTrips(); return; }
+  if(k==="km"&&e.type==="change"){ renderTrips(); return; }
+  updateTotals();
+}
+async function run(fn){ if(!requireFields()||!requireMeals()) return; document.body.style.cursor="progress"; try{ await fn(); } catch(err){ console.error(err); alert("Erreur pendant la génération : "+err.message); } finally{ document.body.style.cursor=""; } }
+function download(bytes,name){ const type=name.endsWith(".pdf")?"application/pdf":(name.endsWith(".eml")?"message/rfc822":"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"); const url=URL.createObjectURL(new Blob([bytes],{type})); const a=document.createElement("a"); a.href=url; a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),5000); }
+function names(){
+  const ini=(state.profile.initiales||"XXX").toUpperCase(); const d=state.dateSig?state.dateSig.replace(/-/g,"").slice(2):"";
+  const base=`${ini}_${d}_NDF`; return {xlsx:`${base}_${MOIS_ABR[state.mois]}.xlsx`, ndf:`${base}_${MOIS_ABR[state.mois]}.pdf`, justif:`${base}_factures.pdf`};
+}
+const MAIL_TO = "contact@odeys.fr";
+function moisAnnee(){ const m=moisLabel(); return m.charAt(0)+m.slice(1).toLowerCase()+" "+state.annee; }
+function fmtPrenom(x){ return String(x||"").trim().toLowerCase().replace(/(^|[\s'’-])(\S)/g,(m,a,c)=>a+c.toUpperCase()); }
+function mailSubject(){ const P=state.profile; return `Notes de frais - ${(P.nom||"").toUpperCase()} ${fmtPrenom(P.prenom)} - ${moisAnnee()}`.replace(/\s+/g," ").trim(); }
+function mailBody(){ return state.ndfMsgEdited && state.ndfMsg ? state.ndfMsg : defaultNdfBody(); }
+function defaultNdfBody(){ const tot=r2(state.trips.reduce((s,t)=>s+tripAmounts(t).sum,0)); const n=names();
+  return `Bonjour Aurore,\n\nTu trouveras ci-joint ma note de frais de ${moisAnnee().toLowerCase()} :\n- ${n.ndf}\n- ${n.justif}\n\nTotal des frais à payer : ${eur(tot)} €\n\nCordialement,\n`; }
+let lastPdfs=null;
+// Fichier .eml (MIME) : « X-Unsent: 1 » fait ouvrir le message en brouillon modifiable dans Outlook
+function buildEml(atts){
+  const CRLF="\r\n", bnd="----=_NDF_"+Math.random().toString(36).slice(2);
+  const b64u=str=>{ const u=new TextEncoder().encode(str); let s=""; for(let i=0;i<u.length;i+=0x8000) s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000)); return btoa(s); };
+  const b64b=bytes=>{ const u=new Uint8Array(bytes); let s=""; for(let i=0;i<u.length;i+=0x8000) s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000)); return btoa(s); };
+  const wrap=b=>b.replace(/.{1,76}/g,m=>m+CRLF);
+  const hdr=str=>`=?UTF-8?B?${b64u(str)}?=`;
+  let out=[`To: ${MAIL_TO}`,`Subject: ${hdr(mailSubject())}`,`X-Unsent: 1`,`MIME-Version: 1.0`,`Content-Type: multipart/mixed; boundary="${bnd}"`,``,`This is a multi-part message in MIME format.`,``,
+    `--${bnd}`,`Content-Type: multipart/alternative; boundary="${bnd}_alt"`,``,
+    `--${bnd}_alt`,`Content-Type: text/plain; charset="utf-8"`,`Content-Transfer-Encoding: base64`,``].join(CRLF)+CRLF+wrap(b64u(mailBody().replace(/\n/g,CRLF)))
+    +[`--${bnd}_alt`,`Content-Type: text/html; charset="utf-8"`,`Content-Transfer-Encoding: base64`,``].join(CRLF)+CRLF+wrap(b64u(mailHtml()))
+    +`--${bnd}_alt--`+CRLF;
+  for(const a of atts){
+    out+=[`--${bnd}`,`Content-Type: application/pdf; name="${a.name}"`,`Content-Disposition: attachment; filename="${a.name}"`,`Content-Transfer-Encoding: base64`,``].join(CRLF)+CRLF+wrap(b64b(a.bytes));
+  }
+  out+=`--${bnd}--`+CRLF;
+  return new TextEncoder().encode(out);
+}
+// Version HTML du message : la signature Outlook est placée à l'emplacement prévu en fin de message
+function mailHtml(){
+  const e=t=>String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  const body=mailBody().split("\n").map(l=>l?`<p style="margin:0">${e(l)}</p>`:`<p style="margin:0">&nbsp;</p>`).join("");
+  return `<html><head><meta charset="utf-8"></head><body><div style="font-family:Calibri,Arial,sans-serif;font-size:11pt">${body}</div><p style="margin:0">&nbsp;</p><div id="Signature"><a name="_MailAutoSig"></a></div></body></html>`;
+}
+function mailtoLink(){ return `mailto:${MAIL_TO}?subject=${encodeURIComponent(mailSubject())}&body=${encodeURIComponent(mailBody())}`; }
+function outlookWebLink(){ return `https://outlook.office.com/mail/deeplink/compose?to=${encodeURIComponent(MAIL_TO)}&subject=${encodeURIComponent(mailSubject())}&body=${encodeURIComponent(mailBody())}`; }
+function sigDateLabel(){ if(!state.dateSig) return ""; const [y,m,d]=state.dateSig.split("-"); return `${d}/${m}/${y}`; }
+function moisLabel(){ return MOIS[state.mois]; }
+
+// ---------- Export Excel (structure du fichier de base) ----------
+async function buildXlsx(){
+  const wb=new ExcelJS.Workbook(); wb.creator="Odéys – outil NDF";
+  const ws=wb.addWorksheet(moisLabel().charAt(0)+moisLabel().slice(1).toLowerCase(),{pageSetup:{paperSize:9,orientation:"landscape",fitToPage:true,fitToWidth:1,fitToHeight:0,margins:{left:.3,right:.3,top:.4,bottom:.4,header:.2,footer:.2}}});
+  const widths={A:12,B:13,C:16,D:16,E:16,F:13,G:9,H:9,I:8,J:9,K:8,L:9,M:8,N:9,O:9,P:9,Q:11,R:11};
+  ws.columns=Object.keys(widths).map(k=>({key:k,width:widths[k]}));
+  const thin={style:"thin",color:{argb:"FF000000"}}; const B={top:thin,left:thin,bottom:thin,right:thin};
+  const grey={type:"pattern",pattern:"solid",fgColor:{argb:"FFE2E0DE"}};
+  const style=(addr,o={})=>{const c=ws.getCell(addr); c.border=B; c.alignment={vertical:"middle",horizontal:o.h||"center",wrapText:true,textRotation:o.rot||0}; c.font={name:"Arial",size:o.size||8,bold:!!o.bold}; if(o.fill)c.fill=grey; if(o.fmt)c.numFmt=o.fmt; return c;};
+  const P=state.profile;
+  // Ligne 1
+  [["A1","Nom"],["B1",P.nom.toUpperCase()],["D1","Prénom"],["E1",fmtPrenom(P.prenom)],["F1","Mois"],["G1",moisLabel()],["J1","Année :"],["L1",state.annee]].forEach(([a,v])=>{style(a,{bold:true,size:9,fill:["A1","D1","F1","J1"].includes(a)}).value=v;});
+  ws.mergeCells("B1:C1"); ws.mergeCells("G1:I1"); ws.mergeCells("L1:N1"); ws.mergeCells("O1:Q1"); ws.getCell("O1").value = state.trips.some(t=>t.interreg)?"Base Interreg":""; style("O1",{bold:true});
+  // En-têtes
+  const H=[["A2","Code analytique"],["B2","Date"],["C2","Nature de la dépense : nom de la manifestation/motif du déplacement, ville et dept, nb de Km si vhl de loc ou de service, repas/hébergement pris en charge (nb, nature et nom) …."],["F2","Type de transport"],["G2","Train €"],["H2","Gasoil/\nEss pr vhls de service ou loc"],["J2","Péage / Parking / Taxi / Métro"],["L2","Restaurant"],["N2","Hotel"],["O2","Téléphonie"],["P2","Nb kms pour vhl perso (max 80 km)"],["Q2","Sous-total ligne"]];
+  ws.mergeCells("C2:E2"); ws.mergeCells("H2:I2"); ws.mergeCells("J2:K2"); ws.mergeCells("L2:M2");
+  H.push(["R2","Prise en charge DEJEUNER (nb)"]);
+  H.forEach(([a,v])=>{ const rot=["G2","H2","J2","L2","N2","O2","P2","Q2","R2"].includes(a)?90:0; style(a,{bold:true,fill:true,rot,size:7}).value=v; });
+  ["D2","E2","I2","K2","M2"].forEach(a=>style(a,{fill:true}));
+  ws.getRow(2).height=95;
+  ws.mergeCells("A3:F3"); for(const c of "ABCDEFGHIJKLMNOPQR") style(c+"3",{bold:true,fill:true,size:7});
+  [["G3","NET"],["H3","HT"],["I3","TVA"],["J3","HT"],["K3","TVA"],["L3","HT"],["M3","TVA"],["N3","NET"],["O3","NET"]].forEach(([a,v])=>ws.getCell(a).value=v);
+  // Lignes
+  let r=4; const subRows=[];
+  for(const g of groups()){
+    const first=r;
+    for(const t of g.trips){
+      const {a,km}=tripAmounts(t);
+      style("A"+r,{bold:true}).value=g.code; style("B"+r,{bold:true}).value=t.dates;
+      ws.mergeCells(`C${r}:E${r}`); style("C"+r,{h:"left"}).value=t.motif; style("D"+r); style("E"+r);
+      style("F"+r,{h:"left",size:7}).value=t.transport;
+      for(const k of COLS){ const c=style(k+r,{fmt:"#,##0.00",bold:true,h:"right"}); if(a[k]) c.value=a[k]; }
+      const cp=style("P"+r,{h:"right"}); if(km) cp.value=km;
+      style("Q"+r,{fmt:"#,##0.00",h:"right",fill:true}).value={formula:`SUM(G${r}:O${r})+P${r}*${t.interreg?"§D":"§C"}`,result:tripAmounts(t).sum};
+      { const cr=style("R"+r,{fmt:"0",h:"center"}); const dj=tripAmounts(t).dej; if(dj) cr.value=dj; }
+      ws.getRow(r).height=Math.max(28, 12*Math.ceil((t.motif||"").length/42)+6);
+      r++;
+    }
+    ws.mergeCells(`A${r}:E${r}`); style("A"+r,{bold:true,fill:true}).value=`Sous-total ${g.code}`; for(const c of "BCDEF") style(c+r,{fill:true});
+    for(const k of [...COLS,"Q"]){ const tot=g.trips.reduce((s,t)=>s+(k==="Q"?tripAmounts(t).sum:tripAmounts(t).a[k]),0); style(k+r,{fill:true,fmt:"#,##0.00",bold:k!=="Q"||true,h:"right"}).value={formula:`SUM(${k}${first}:${k}${r-1})`,result:r2(tot)}; }
+    style("R"+r,{fill:true,fmt:"0",h:"center",bold:true}).value={formula:`SUM(R${first}:R${r-1})`,result:g.trips.reduce((x,t)=>x+tripAmounts(t).dej,0)};
+    style("P"+r,{fill:true}); subRows.push(r); ws.getRow(r).height=22; r++;
+  }
+  // Pied
+  const fr=r; // Puissance fiscale
+  ws.mergeCells(`A${fr}:B${fr}`); style("A"+fr,{bold:true,fill:true}).value="Puissance Fiscale"; style("B"+fr,{fill:true});
+  style("C"+fr,{bold:true}).value=P.cv; style("D"+fr,{bold:true}).value="Interreg";
+  ws.mergeCells(`A${fr+1}:B${fr+1}`); style("A"+(fr+1),{bold:true,fill:true}).value="Coût du Km"; style("B"+(fr+1),{fill:true});
+  const rate=num((P.bareme.find(b=>b[0]===P.cv)||[0,0])[1]);
+  style("C"+(fr+1),{bold:true,fmt:"0.000"}).value=rate; style("D"+(fr+1),{bold:true,fmt:"0.00"}).value=INTERREG;
+  ws.mergeCells(`N${fr}:P${fr+1}`); style("N"+fr,{bold:true,fill:true,size:9}).value="TOTAL DES FRAIS À PAYER TTC";
+  ws.mergeCells(`Q${fr}:Q${fr+1}`); const total=r2(state.trips.reduce((s,t)=>s+tripAmounts(t).sum,0));
+  style("Q"+fr,{bold:true,fill:true,fmt:"#,##0.00",size:9}).value={formula:subRows.map(x=>"Q"+x).join("+")||"0",result:total};
+  ws.mergeCells(`R${fr}:R${fr+1}`); style("R"+fr,{bold:true,fill:true,fmt:"0",size:9}).value={formula:subRows.map(x=>"R"+x).join("+")||"0",result:state.trips.reduce((x,t)=>x+tripAmounts(t).dej,0)};
+  // remplace les références km par les vraies cellules
+  for(let rr=4; rr<fr; rr++){ const c=ws.getCell("Q"+rr); if(c.value&&c.value.formula&&c.value.formula.includes("§")) c.value={formula:c.value.formula.replace("§C",()=>"$C$"+(fr+1)).replace("§D",()=>"$D$"+(fr+1)),result:c.value.result}; }
+  ws.getCell("A"+(fr+2)).value="Lieu :"; ws.getCell("A"+(fr+2)).font={bold:true,name:"Arial",size:9};
+  ws.mergeCells(`B${fr+2}:C${fr+2}`); ws.getCell("B"+(fr+2)).value=P.lieu; ws.getCell("B"+(fr+2)).font={bold:true,name:"Arial",size:9};
+  ws.getCell("D"+(fr+2)).value="Date :"; ws.getCell("D"+(fr+2)).font={bold:true,name:"Arial",size:9};
+  ws.getCell("E"+(fr+2)).value=sigDateLabel(); ws.getCell("E"+(fr+2)).font={bold:true,name:"Arial",size:9};
+  ws.mergeCells(`A${fr+3}:C${fr+3}`); ws.getCell("A"+(fr+3)).value="Signature salarié :"; ws.getCell("A"+(fr+3)).font={bold:true,name:"Arial",size:9}; ws.getRow(fr+3).height=40; ws.getCell("A"+(fr+3)).alignment={vertical:"bottom"};
+  if(P.signature){ const id=wb.addImage({base64:P.signature, extension:"png"}); const im=new Image(); im.src=P.signature; await im.decode().catch(()=>{}); const h=44, w=im.width?Math.min(200,im.width*h/im.height):150; ws.addImage(id,{tl:{col:2,row:fr+2.05},ext:{width:w,height:(im.width?w*im.height/im.width:h)}}); }
+  ws.getCell("A"+(fr+4)).value="À signature de ce document, j'atteste être détenteur d'un permis de conduire en cours de validité."; ws.getCell("A"+(fr+4)).font={italic:true,name:"Arial",size:9};
+  return await wb.xlsx.writeBuffer();
+}
+
+// ---------- PDF commun ----------
+const {PDFDocument, StandardFonts, rgb, degrees} = PDFLib;
+const NAVY=rgb(23/255,28/255,143/255), CORAIL=rgb(239/255,96/255,121/255), GREY=rgb(226/255,224/255,222/255), BLACK=rgb(0.11,0.11,0.2), MUTED=rgb(110/255,98/255,89/255);
+const b64bytes = b => { const bin=atob(b); const u=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i); return u; };
+async function brandFonts(doc){ doc.registerFontkit(fontkit); return { f: await doc.embedFont(b64bytes(ASSETS.medium)), fb: await doc.embedFont(b64bytes(ASSETS.bold)), fs: await doc.embedFont(b64bytes(ASSETS.semibold)), fi: await doc.embedFont(b64bytes(ASSETS.mediumItalic)), logo: await doc.embedPng(b64bytes(ASSETS.logo)) }; }
+// Nettoie les caractères non supportés par les polices standard (WinAnsi)
+function safe(s){ return String(s??"").replace(/[→⇒➔]/g,"->").replace(/[‘’]/g,"'").replace(/[“”«»]/g,'"').replace(/[–—]/g,"-").replace(/…/g,"...").replace(/ | /g," ").replace(/[^\x20-\x7E -ÿ€Œœ•·]/g,""); }
+function wrap(text,font,size,maxW){
+  const words=safe(text).split(/\s+/); const lines=[]; let cur="";
+  for(const w of words){ const t=cur?cur+" "+w:w; if(font.widthOfTextAtSize(t,size)<=maxW) cur=t; else { if(cur) lines.push(cur); cur=w; } }
+  if(cur) lines.push(cur); return lines.length?lines:[""];
+}
+function fitText(text,font,size,maxW){ let s=safe(text); while(s.length>1&&font.widthOfTextAtSize(s,size)>maxW) s=s.slice(0,-2)+"…"; return s.replace(/…/g,"..."); }
+
+// ---------- PDF de la NDF (tableau paysage) ----------
+async function buildNdfPdf(){
+  const doc=await PDFDocument.create(); const {f,fb,fi,logo}=await brandFonts(doc);
+  doc.setTitle(`NDF ${moisLabel().toLowerCase()} ${state.annee} - ${state.profile.nom.toUpperCase()} ${fmtPrenom(state.profile.prenom)}`); doc.setAuthor(`${fmtPrenom(state.profile.prenom)} ${state.profile.nom}`);
+  const W=841.89,Hh=595.28; let page=doc.addPage([W,Hh]);
+  const cols=[["A",48],["B",52],["C",150],["F",50],["G",34],["H",32],["I",30],["J",32],["K",30],["L",32],["M",30],["N",36],["O",34],["P",34],["Q",44],["R",40]];
+  const total=cols.reduce((s,c)=>s+c[1],0); const scale=(W-60)/total; cols.forEach(c=>c[1]*=scale);
+  const X={}; let x=30; cols.forEach(([k,w])=>{X[k]=[x,w];x+=w;});
+  const cell=(k1,k2,y,h,text,o={})=>{ const x0=X[k1][0], x1=X[k2][0]+X[k2][1]; const w=x1-x0;
+    if(o.fill) page.drawRectangle({x:x0,y:y-h,width:w,height:h,color:o.fill});
+    page.drawRectangle({x:x0,y:y-h,width:w,height:h,borderColor:BLACK,borderWidth:.5});
+    if(text==null||text==="") return; const font=o.bold?fb:(o.italic?fi:f); const size=o.size||7;
+    if(o.rot){ const lines=wrap(text,font,size,h-6); lines.slice(0,3).forEach((ln,i)=>{ page.drawText(ln,{x:x0+w/2-(lines.length*size*1.1)/2+size*0.85+i*size*1.1,y:y-h+4,size,font,rotate:degrees(90),color:BLACK}); }); return; }
+    const lines=wrap(text,font,size,w-6); const lh=size*1.2; let ty=y-h/2+(lines.length*lh)/2-size;
+    lines.forEach(ln=>{ const tw=font.widthOfTextAtSize(ln,size); const tx= o.align==="left"?x0+3:(o.align==="right"?x1-3-tw:x0+(w-tw)/2); page.drawText(ln,{x:tx,y:ty,size,font,color:o.color||BLACK}); ty-=lh; });
+  };
+  const P=state.profile; let y=Hh-24;
+  const lw=74, lh=lw*logo.height/logo.width; page.drawImage(logo,{x:30,y:y-lh+10,width:lw,height:lh});
+  page.drawText("FRAIS DE DÉPLACEMENT",{x:W/2-fb.widthOfTextAtSize("FRAIS DE DÉPLACEMENT",13)/2,y:y-6,size:13,font:fb,color:NAVY});
+  page.drawRectangle({x:W/2-20,y:y-14,width:40,height:2,color:CORAIL}); y-=30;
+  const hh=16;
+  cell("A","A",y,hh,"Nom",{bold:true,fill:GREY,size:8}); cell("B","C",y,hh,P.nom.toUpperCase(),{bold:true,size:8});
+  cell("F","F",y,hh,"Prénom",{bold:true,fill:GREY,size:8}); cell("G","I",y,hh,fmtPrenom(P.prenom),{bold:true,size:8});
+  cell("J","K",y,hh,"Mois",{bold:true,fill:GREY,size:8}); cell("L","N",y,hh,moisLabel(),{bold:true,size:8});
+  cell("O","O",y,hh,"Année",{bold:true,fill:GREY,size:8}); cell("P","Q",y,hh,String(state.annee)+(state.trips.some(t=>t.interreg)?"  · Base Interreg":""),{bold:true,size:8});
+  y-=hh+8; const H2=70;
+  cell("A","A",y,H2,"Code analytique",{bold:true,fill:GREY,size:6}); cell("B","B",y,H2,"Date",{bold:true,fill:GREY,size:6});
+  cell("C","C",y,H2,"Nature de la dépense : nom de la manifestation/motif du déplacement, ville et dept, nb de Km si vhl de loc ou de service, repas/hébergement pris en charge (nb, nature et nom) ....",{bold:true,fill:GREY,size:6});
+  cell("F","F",y,H2,"Type de transport",{bold:true,fill:GREY,size:6});
+  cell("G","G",y,H2,"Train €",{bold:true,fill:GREY,size:6,rot:1}); cell("H","I",y,H2,"Gasoil/Ess pr vhls de service ou loc",{bold:true,fill:GREY,size:6,rot:1});
+  cell("J","K",y,H2,"Péage / Parking / Taxi / Métro",{bold:true,fill:GREY,size:6,rot:1}); cell("L","M",y,H2,"Restaurant",{bold:true,fill:GREY,size:6,rot:1});
+  cell("N","N",y,H2,"Hotel",{bold:true,fill:GREY,size:6,rot:1}); cell("O","O",y,H2,"Téléphonie",{bold:true,fill:GREY,size:6,rot:1});
+  cell("P","P",y,H2,"Nb kms pour vhl perso (max 80 km)",{bold:true,fill:GREY,size:6,rot:1}); cell("Q","Q",y,H2,"Sous-total ligne",{bold:true,fill:GREY,size:6,rot:1}); cell("R","R",y,H2,"Prise en charge DEJEUNER (nb)",{bold:true,fill:GREY,size:6,rot:1});
+  y-=H2; const h3=11; cell("A","F",y,h3,"",{fill:GREY});
+  [["G","NET"],["H","HT"],["I","TVA"],["J","HT"],["K","TVA"],["L","HT"],["M","TVA"],["N","NET"],["O","NET"],["P",""],["Q",""],["R","NB"]].forEach(([k,v])=>cell(k,k,y,h3,v,{bold:true,fill:GREY,size:6}));
+  y-=h3;
+  const v=n=>n?eur(n):"";
+  for(const g of groups()){
+    for(const t of g.trips){
+      const {a,km,sum}=tripAmounts(t); const lines=wrap(t.motif,f,7,X.C[1]-6).length; const h=Math.max(30,lines*8.4+10);
+      if(y-h<120){ page=doc.addPage([W,Hh]); y=Hh-30; }
+      cell("A","A",y,h,g.code,{bold:true}); cell("B","B",y,h,t.dates,{bold:true}); cell("C","C",y,h,t.motif,{align:"left"}); cell("F","F",y,h,t.transport,{align:"left",size:6});
+      COLS.forEach(k=>cell(k,k,y,h,v(a[k]),{bold:!"IKM".includes(k),align:"right"})); cell("P","P",y,h,km?String(km):"",{align:"right"}); cell("Q","Q",y,h,eur(sum),{fill:GREY,align:"right"}); cell("R","R",y,h,tripAmounts(t).dej?String(tripAmounts(t).dej):"",{});
+      y-=h;
+    }
+    const h=20; const s=k=>g.trips.reduce((x,t)=>x+tripAmounts(t).a[k],0);
+    cell("A","F",y,h,`Sous-total ${g.code}`,{bold:true,fill:GREY}); COLS.forEach(k=>cell(k,k,y,h,eur(s(k)),{bold:!"IKM".includes(k),fill:GREY,align:"right"})); cell("P","P",y,h,"",{fill:GREY});
+    cell("Q","Q",y,h,eur(g.trips.reduce((x,t)=>x+tripAmounts(t).sum,0)),{bold:true,fill:GREY,align:"right"}); cell("R","R",y,h,String(g.trips.reduce((x,t)=>x+tripAmounts(t).dej,0)),{bold:true,fill:GREY}); y-=h;
+  }
+  const rate=num((P.bareme.find(b=>b[0]===P.cv)||[0,0])[1]); const tot=state.trips.reduce((s,t)=>s+tripAmounts(t).sum,0);
+  const fh=11;
+  cell("A","B",y,fh,"Puissance Fiscale",{bold:true,fill:GREY,size:6}); cell("C","C",y,fh,P.cv,{size:6}); cell("F","F",y,fh,"Interreg",{size:6});
+  cell("N","P",y,fh*2,"TOTAL DES FRAIS À PAYER",{bold:true,fill:NAVY,color:rgb(1,1,1),size:7}); cell("Q","Q",y,fh*2,eur(tot),{bold:true,fill:NAVY,color:rgb(1,1,1),size:8,align:"right"}); cell("R","R",y,fh*2,String(state.trips.reduce((x,t)=>x+tripAmounts(t).dej,0)),{bold:true,fill:GREY,size:8});
+  y-=fh; cell("A","B",y,fh,"Coût du Km",{bold:true,fill:GREY,size:6}); cell("C","C",y,fh,String(rate).replace(".",","),{bold:true,size:7}); cell("F","F",y,fh,"0,31",{bold:true,size:7});
+  y-=fh+12;
+  page.drawText("Lieu :",{x:30,y,size:9,font:fb}); page.drawText(safe(P.lieu),{x:100,y,size:9,font:fb}); page.drawText("Date :",{x:260,y,size:9,font:fb}); page.drawText(sigDateLabel(),{x:310,y,size:9,font:fb});
+  y-=36; page.drawText("Signature salarié :",{x:30,y,size:9,font:fb});
+  if(P.signature){ const sig=await doc.embedPng(b64bytes(P.signature.split(",")[1])); const sh=40, sw=Math.min(170, sig.width*sh/sig.height); const shh=sw*sig.height/sig.width; page.drawImage(sig,{x:125,y:y-34,width:sw,height:shh}); } y-=36;
+  y-=12; page.drawText(safe("À signature de ce document, j'atteste être détenteur d'un permis de conduire en cours de validité."),{x:30,y,size:8,font:fi});
+  return await doc.save();
+}
+
+// ---------- PDF des justificatifs ----------
+async function imageToJpeg(file){
+  const bmp = await createImageBitmap(file);
+  const max=1800; const k=Math.min(1,max/Math.max(bmp.width,bmp.height));
+  const c=document.createElement("canvas"); c.width=Math.round(bmp.width*k); c.height=Math.round(bmp.height*k);
+  const ctx=c.getContext("2d"); ctx.fillStyle="#fff"; ctx.fillRect(0,0,c.width,c.height); ctx.drawImage(bmp,0,0,c.width,c.height);
+  const blob=await new Promise(r=>c.toBlob(r,"image/jpeg",0.85)); return new Uint8Array(await blob.arrayBuffer());
+}
+async function buildJustifPdf(){
+  const doc=await PDFDocument.create(); const {f,fb,logo}=await brandFonts(doc);
+  const P=state.profile; doc.setTitle(`NDF ${moisLabel().toLowerCase()} ${state.annee} - justificatifs - ${P.nom.toUpperCase()} ${fmtPrenom(P.prenom)}`); doc.setAuthor(`${fmtPrenom(P.prenom)} ${P.nom}`);
+  const W=595.28,H=841.89, M=36;
+  // Prépare la liste des pages : chaque pièce = 1 page (images regroupées), chaque page d'un PDF joint = 1 page
+  const jobs=[];
+  for(const g of groups()) for(const t of g.trips){
+    const {sum}=tripAmounts(t); const n=t.pieces.length;
+    for(let i=0;i<n;i++){
+      const p=t.pieces[i]; const imgs=p.files.filter(x=>!((x.type||"").includes("pdf")||/\.pdf$/i.test(x.name||""))); const pdfs=p.files.filter(x=>!imgs.includes(x));
+      const head={code:g.code,title:`${t.motif}${t.dates?" · "+t.dates:""}`,sub:`Justificatif ${i+1}/${n} · ${CATS[p.cat]?.label||"Justificatif"}${p.cat==="resto"&&p.meal?(p.meal==="dej"?" (déjeuner)":" (dîner)"):""}${p.date?" du "+p.date:""}${p.desc?" · "+p.desc:""} · ${eur(num(p.ttc))} €${p.lost?" · ticket perdu, relevé bancaire (sans TVA)":(CATS[p.cat]?.tva?" TTC":"")}`,line:sum};
+      if(imgs.length||!pdfs.length) jobs.push({head,imgs});
+      for(const pf of pdfs){ const src=await PDFDocument.load(await pf.arrayBuffer(),{ignoreEncryption:true}); const emb=await doc.embedPdf(src, src.getPageIndices()); emb.forEach((e,pi)=>jobs.push({head:{...head,sub:head.sub+(emb.length>1?` (page ${pi+1}/${emb.length})`:"")},pdfPage:e})); }
+    }
+  }
+  const N=jobs.length;
+  for(let j=0;j<N;j++){
+    const job=jobs[j], h=job.head; const page=doc.addPage([W,H]);
+    // bandeau
+    const bandTxt=fitText(/^CR\b/i.test(h.code)?h.code:"CR "+h.code,fb,12,160); const bw=Math.max(90,fb.widthOfTextAtSize(bandTxt,12)+24);
+    page.drawRectangle({x:M,y:H-M-34,width:bw,height:34,color:NAVY}); page.drawText(bandTxt,{x:M+12,y:H-M-21,size:12,font:fb,color:rgb(1,1,1)});
+    const tx=M+bw+12, tw=W-M-tx-110;
+    const tl=wrap(h.title,fb,9.5,tw).slice(0,2); tl.forEach((ln,i)=>page.drawText(ln,{x:tx,y:H-M-11-i*11,size:9.5,font:fb,color:NAVY}));
+    wrap(h.sub,f,8,tw).slice(0,2).forEach((ln,i)=>page.drawText(ln,{x:tx,y:H-M-13-tl.length*11-i*9.5,size:8,font:f,color:MUTED}));
+    const lbl="Total de la ligne NDF"; page.drawText(lbl,{x:W-M-f.widthOfTextAtSize(lbl,7.5),y:H-M-9,size:7.5,font:f,color:MUTED});
+    const tt=eur(h.line)+" €"; page.drawText(tt,{x:W-M-fb.widthOfTextAtSize(tt,13),y:H-M-26,size:13,font:fb,color:NAVY});
+    page.drawLine({start:{x:M,y:H-M-44},end:{x:W-M,y:H-M-44},thickness:.5,color:GREY}); page.drawRectangle({x:M,y:H-M-45,width:bw,height:2,color:CORAIL});
+    { const lw=44, lh=lw*logo.height/logo.width; page.drawImage(logo,{x:M,y:14,width:lw,height:lh}); }
+    const foot=safe(`NDF ${moisLabel().toLowerCase()} ${state.annee} · ${P.nom.toUpperCase()} ${fmtPrenom(P.prenom)} · pièce ${j+1}/${N}`);
+    page.drawText(foot,{x:W/2-f.widthOfTextAtSize(foot,7.5)/2,y:20,size:7.5,font:f,color:MUTED});
+    // zone de contenu
+    const box={x:M,y:40,w:W-2*M,h:H-M-44-12-40};
+    if(job.pdfPage){ const e=job.pdfPage; const k=Math.min(box.w/e.width,box.h/e.height); const w=e.width*k, hh=e.height*k; page.drawPage(e,{x:box.x+(box.w-w)/2,y:box.y+box.h-hh,width:w,height:hh}); continue; }
+    if(!job.imgs.length){ page.drawText("Justificatif non joint",{x:box.x+box.w/2-50,y:box.y+box.h/2,size:12,font:fb,color:rgb(.63,.13,.13)}); continue; }
+    const n=job.imgs.length, cols=n===1?1:(n<=4?2:3), rows=Math.ceil(n/cols), gap=10;
+    const cw=(box.w-gap*(cols-1))/cols, ch=(box.h-gap*(rows-1))/rows;
+    for(let i=0;i<n;i++){
+      const img=await doc.embedJpg(await imageToJpeg(job.imgs[i])); const k=Math.min(cw/img.width,ch/img.height); const w=img.width*k, hh=img.height*k;
+      const c=i%cols, r=Math.floor(i/cols); const cx=box.x+c*(cw+gap), cy=box.y+box.h-r*(ch+gap);
+      page.drawImage(img,{x:cx+(cw-w)/2,y:cy-hh,width:w,height:hh});
+    }
+  }
+  if(!N){ const page=doc.addPage([W,H]); page.drawText("Aucun justificatif.",{x:M,y:H-M-20,size:12,font:fb}); }
+  return await doc.save();
+}
+
+
+// ---------- Lecture automatique des tickets (OCR local, hors ligne) ----------
+let ocrWorkerP = null;
+// Version en ligne : les moteurs de lecture sont chargés à la demande (fichiers séparés)
+const loadScript = src => new Promise((res,rej)=>{ const el=document.createElement("script"); el.src=src; el.onload=res; el.onerror=()=>rej(new Error("Chargement impossible : "+src)); document.head.appendChild(el); });
+async function needOcr(){ if(!window.Tesseract) await loadScript("ocr-lib.js"); if(!ASSETS.tessCore) await loadScript("ocr-core.js"); if(!ASSETS.fra) await loadScript("ocr-fra.js"); }
+async function needPdfjs(){ if(!window.pdfjsLib) await loadScript("pdfjs.js"); }
+async function ocrWorker(){ await needOcr(); return ocrWorkerInner(); }
+function ocrWorkerInner(){
+  if(!ocrWorkerP){
+    // Le moteur est fusionné dans le script du worker : pas de chargement externe (fonctionne en file://)
+    const workerURL = URL.createObjectURL(new Blob([ASSETS.tessCore,"\n;self.TesseractCore=TesseractCore;\n",
+      // Données de langue française servies localement au moteur, sans réseau
+      'self.__FRA="'+ASSETS.fra+'";(function(){var f=self.fetch;self.fetch=function(u){if(String(u).indexOf("fra.traineddata")>=0){var b=atob(self.__FRA),a=new Uint8Array(b.length);for(var i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return Promise.resolve(new Response(a));}return Promise.reject(new Error("réseau désactivé"));};})();\n',
+      ASSETS.tessWorker],{type:"text/javascript"}));
+    const coreURL = "inline-core.js";
+    ocrWorkerP = Tesseract.createWorker("fra", 1, {workerPath:workerURL, corePath:coreURL, langPath:"https://local.invalid/tessdata", workerBlobURL:false, cacheMethod:"none", gzip:true})
+      .then(async w=>{ await w.setParameters({tessedit_pageseg_mode:"6", preserve_interword_spaces:"1"}); return w; })
+      .catch(e=>{ ocrWorkerP=null; throw e; });
+  }
+  return ocrWorkerP;
+}
+async function prepForOcr(file){
+  const bmp = await createImageBitmap(file);
+  const target = 1600; const k = Math.min(2.5, target/Math.max(bmp.width,1));
+  const c = document.createElement("canvas"); c.width=Math.round(bmp.width*k); c.height=Math.round(bmp.height*k);
+  const ctx = c.getContext("2d"); ctx.drawImage(bmp,0,0,c.width,c.height);
+  const d = ctx.getImageData(0,0,c.width,c.height), a=d.data;
+  for(let i=0;i<a.length;i+=4){ let g=0.299*a[i]+0.587*a[i+1]+0.114*a[i+2]; g=Math.max(0,Math.min(255,(g-128)*1.5+128)); a[i]=a[i+1]=a[i+2]=g; }
+  ctx.putImageData(d,0,0); return c;
+}
+// Montants : 12,34 / 12.34 / 1 234,56 (on ignore les pourcentages)
+function amountsIn(line){
+  const out=[]; const re=/(\d{1,3}(?:[ .]\d{3})*|\d+)\s?[,.]\s?(\d{2})(?!\d)(\s?%)?/g; let m;
+  while((m=re.exec(line))){ if(m[3]) continue; const v=parseFloat(m[1].replace(/[ .]/g,"")+"."+m[2]); if(isFinite(v)) out.push(v); }
+  return out;
+}
+function parseReceipt(text){
+  const lines = text.split(/\n/).map(l=>l.trim()).filter(Boolean);
+  const norm = l => l.normalize("NFD").replace(/[̀-ͯ]/g,"").toUpperCase();
+  let ttc=null, best=-1;
+  const keys=[[/MONTANT\s*DU\s*VOYAGE|TOTAL\s*PAYE|MONTANT\s*PAYE|PRIX\s*TOTAL|MONTANT\s*TOTAL|TOTAL\s*\(EUR\)|NET\s*A\s*PAYER|A\s*PAYER|TOTAL\s*TTC|MONTANT\s*TTC|PRIX\s*TTC|TTC/,3],[/MONTANT\s*REEL|TOTAL|MONTANT|CB|CARTE|PAYE/,2]];
+  lines.forEach((l,i)=>{ const n=norm(l); if(/TVA|HT\b/.test(n)&&!/TTC/.test(n)) return;
+    for(const [re,score] of keys){ if(re.test(n)){ let am=amountsIn(l).filter(v=>v>0&&v<5000); if(!am.length&&lines[i+1]) am=amountsIn(lines[i+1]).filter(v=>v>0&&v<5000); if(am.length){ const v=Math.max(...am); if(score>best||(score===best&&v>ttc)){best=score;ttc=v;} } break; } } });
+  if(ttc==null){ const all=lines.flatMap(amountsIn).filter(v=>v>0&&v<5000); if(all.length) ttc=Math.max(...all); }
+  let tva=null; const tvaLines=lines.filter(l=>/T\.?V\.?A/.test(norm(l)));
+  const totalTva=tvaLines.find(l=>/TOTAL/.test(norm(l)));
+  const pick = l => { const am=amountsIn(l).filter(v=>v>0&&(!ttc||v<ttc*0.25)); return am.length?Math.min(...am):null; };
+  if(totalTva){ tva=pick(totalTva); }
+  else { const vals=[...new Set(tvaLines.map(pick).filter(v=>v!=null))]; if(vals.length) tva=Math.round(vals.reduce((a,b)=>a+b,0)*100)/100; }
+  // Tableau de TVA : lignes avec un taux (5,5 / 10 / 20 %) et des montants HT et TVA cohérents
+  if(tva==null){
+    let sum=0, found=0;
+    for(const l of lines){
+      const rm=l.match(/(^|[^\d,.])(\d{1,3}(?:[,.]\d{1,2})?)\s?%/); if(!rm) continue;
+      let r=parseFloat(rm[2].replace(",","."));
+      if(r===55) r=5.5; if(r===21) r=2.1; if(r===100) r=10; if(r===200) r=20;
+      if(![2.1,5.5,10,20].includes(r)) continue;
+      const rest=l.slice(rm.index+rm[0].length);
+      // montants, y compris ceux dont la virgule a été perdue à la lecture (ex. « 122€ » = 1,22)
+      const toks=[...rest.matchAll(/(\d+)(?:\s?[,.]\s?(\d{2}))?\s?€?/g)].map(m=>m[2]!=null?parseFloat(m[1]+"."+m[2]):parseInt(m[1],10)/100).filter(v=>v>0);
+      let best=null;
+      for(const ht of toks) for(const tv of toks){ if(tv>=ht) continue; const exp=ht*r/100; if(Math.abs(exp-tv)<=Math.max(0.02,exp*0.03)){ if(!best||ht>best[0]) best=[ht,tv]; } }
+      if(best){ sum+=best[1]; found++; }
+    }
+    if(found) tva=Math.round(sum*100)/100;
+  }
+  if(tva!=null && ttc!=null && tva>ttc*0.21) tva=null;
+  const dm = text.match(/\b(\d{2})[\/.-](\d{2})[\/.-](\d{2,4})\b/);
+  const n=norm(text); let cat="";
+  if(/PEAGE|AUTOROUTE|PARKING|STATIONNEMENT|TAXI|METRO|TRAM/.test(n)) cat="peage";
+  else if(/RESTAURANT|BRASSERIE|MENU|REPAS|COUVERT|SERVI PAR|TABLE \d|CAFE|BOULANGERIE|BURGER|PIZZ|PLAT\b|DESSERT/.test(n)) cat="resto";
+  else if(/GAZOLE|GASOIL|SP ?95|SP ?98|CARBURANT|E10|LITRE/.test(n)) cat="carbu";
+  else if(/SNCF|OUIGO|TER\b|TGV|INOUI|BILLET|JUSTIFICATIF DE VOYAGE|TRAINLINE|AIR FRANCE|VOL\b/.test(n)) cat="train";
+  else if(/HOTEL|AIRBNB|NUITEE|CHAMBRE|HEBERGEMENT/.test(n)) cat="hotel";
+  let meal=null; const hm=text.match(/\b([01]?\d|2[0-3])\s?[:hH]\s?([0-5]\d)\b/); if(hm){ const h=parseInt(hm[1],10); if(h>=10&&h<16) meal="dej"; else if(h>=18||h<2) meal="din"; }
+  return {ttc, tva, date: dm?`${dm[1]}/${dm[2]}`:null, cat, meal};
+}
+const isPdfFile = f => (f.type||"").includes("pdf") || /\.pdf$/i.test(f.name||"");
+// Texte d'un PDF (e-billet, justificatif SNCF, facture) : lignes reconstituées par position
+async function pdfText(file){
+  await needPdfjs();
+  const pdf = await pdfjsLib.getDocument({data:new Uint8Array(await file.arrayBuffer()), isEvalSupported:false}).promise;
+  let out=""; const maxP=Math.min(pdf.numPages,4);
+  for(let i=1;i<=maxP;i++){
+    const pg=await pdf.getPage(i); const tc=await pg.getTextContent(); const rows={};
+    for(const it of tc.items){ if(!it.str||!it.str.trim()) continue; const y=Math.round(it.transform[5]/3); (rows[y]=rows[y]||[]).push([it.transform[4],it.str]); }
+    Object.keys(rows).map(Number).sort((a,b)=>b-a).forEach(y=>{ out+=rows[y].sort((a,b)=>a[0]-b[0]).map(x=>x[1]).join("  ")+"\n"; });
+  }
+  return {text:out, pdf};
+}
+async function pdfFirstPageCanvas(pdf){
+  const pg=await pdf.getPage(1); const vp=pg.getViewport({scale:2}); const c=document.createElement("canvas"); c.width=vp.width; c.height=vp.height;
+  const ctx=c.getContext("2d"); ctx.fillStyle="#fff"; ctx.fillRect(0,0,c.width,c.height); await pg.render({canvasContext:ctx,viewport:vp}).promise; return c;
+}
+async function readPiece(p){
+  const files = p.files.slice(); if(!files.length) return;
+  p.ocrMsg = files.length>1?`Lecture des ${files.length} justificatifs en cours…`:"Lecture du justificatif en cours…"; p.ocrState="busy"; renderTrips();
+  try{
+    let ttc=0, tva=0, okT=0, okV=0, cat="", date="", meal="";
+    for(const f of files){
+      let text="";
+      if(isPdfFile(f)){
+        const r=await pdfText(f); text=r.text;
+        if(text.replace(/\s/g,"").length<30){ const w=await ocrWorker(); text=(await w.recognize(await pdfFirstPageCanvas(r.pdf))).data.text||""; }
+      } else { const w=await ocrWorker(); text=(await w.recognize(await prepForOcr(f))).data.text||""; }
+      if(window.NDF_DEBUG) p._ocrText=(p._ocrText||"")+"\n-----\n"+text;
+      const r=parseReceipt(text);
+      if(r.ttc!=null){ttc+=r.ttc;okT++} if(r.tva!=null){tva+=r.tva;okV++} if(!cat&&r.cat)cat=r.cat; if(!date&&r.date)date=r.date; if(!meal&&r.meal)meal=r.meal;
+    }
+    const filled=[];
+    if(okT && (p.ttc===""||p.autoTtc)){ p.ttc=eur(ttc).replace(/\s/g,""); p.autoTtc=true; filled.push("montant"); }
+    if(!p.cat && cat){ p.cat=cat; filled.push("type"); }
+    if(okV && !p.lost && (p.tva===""||p.autoTva)){ p.tva=eur(tva).replace(/\s/g,""); p.autoTva=true; if(CATS[p.cat]?.tva) filled.push("TVA"); }
+    const SHORT={train:"Train",carbu:"Carburant",peage:"Péage / parking",resto:"Restaurant",hotel:"Hébergement",tel:"Téléphonie"};
+    if(date && !p.date) p.date=date;
+    if(p.cat==="resto" && meal && !p.meal){ p.meal=meal; p.autoMeal=true; filled.push(meal==="dej"?"déjeuner":"dîner"); }
+    const miss = files.length>1 && okT<files.length ? ` (${files.length-okT} justificatif(s) non lu(s))` : "";
+    p.ocrMsg = filled.length ? `Pré-rempli : ${filled.join(", ")}${miss}. Vérifiez avec le justificatif avant d'exporter.` : "Le justificatif n'a pas pu être lu. Saisissez le montant à la main.";
+    p.ocrState = filled.length?"done":"";
+  }catch(err){ console.error(err); p.ocrMsg="Lecture automatique indisponible sur ce navigateur. Saisissez le montant."; p.ocrState=""; }
+  saveSoon(); renderTrips();
+}
+
+// ---------- Démarrage ----------
+function renderMode(){
+  const m=state.hasNdf||"";
+  document.querySelectorAll('input[name="hasNdf"]').forEach(r=>r.checked=(r.value===m));
+  $("#noneCard").style.display = m==="non"?"block":"none";
+  $("#tripsCard").style.display = m==="oui"?"block":"none";
+  $("#checkCard").style.display = m==="oui"?"block":"none";
+  if(m==="non"){ $("#noneHead").innerHTML=`<b>À :</b> ${MAIL_TO} &nbsp;·&nbsp; <b>Objet :</b> ${esc(noneSubject())}`; syncMsg("#noneMsg",noneBody()); }
+  if(m==="oui") renderNdfMsg();
+}
+function noneSubject(){ const P=state.profile; return `Notes de frais - ${(P.nom||"").toUpperCase()} ${fmtPrenom(P.prenom)} - ${moisAnnee()} - Aucun frais`.replace(/\s+/g," ").trim(); }
+function noneBody(){ return state.noneMsgEdited && state.noneMsg ? state.noneMsg : defaultNoneBody(); }
+function defaultNoneBody(){ return `Bonjour Aurore,\n\nJe n'ai pas de note de frais à déclarer pour ${moisAnnee().toLowerCase()}.\n\nCordialement,\n`; }
+function renderAll(){ renderProfile(); renderTrips(); renderMode(); }
+(async()=>{ $("#logo").src="data:image/png;base64,"+ASSETS.logo;
+  try{ for(const [k,w,st] of [["medium","400","normal"],["medium","500","normal"],["semibold","600","normal"],["bold","700","normal"],["mediumItalic","400","italic"]]){ const ff=new FontFace("Montserrat",b64bytes(ASSETS[k]),{weight:w,style:st}); await ff.load(); document.fonts.add(ff);} }catch(e){console.warn(e)}
+  state=(await load())||blankState(); (state.trips||[]).forEach(t=>t.pieces.forEach(p=>{ if(p.ocrState==="busy"){p.ocrState="";p.ocrMsg="";} })); if(state.hasNdf===undefined && (state.trips||[]).length) state.hasNdf="oui"; state.profile.bareme=DEFAULT_BAREME.map(x=>x.slice()); state.profile.initiales=autoInitials(state.profile.prenom||"",state.profile.nom||""); if(!DEFAULT_BAREME.some(b=>b[0]===state.profile.cv)) state.profile.cv="6CV"; bind(); renderAll(); initSig(); })();
+</script>
+</body>
+</html>
